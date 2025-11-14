@@ -1,0 +1,27 @@
+{% extends "admin/login.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'common/css/login-modern.css' %}">
+<link rel="stylesheet" href="{% static 'common/css/login-stunning.css' %}">
+<link rel="stylesheet" href="{% static 'common/css/animations.css' %}">
+<style>
+  /* Additional login page enhancements */
+  .login #container {
+    position: relative;
+  }
+</style>
+{% endblock %}
+
+{% block bodyclass %}login{% endblock %}
+
+{% block content %}
+<div class="login-floating-blob"></div>
+{{ block.super }}
+<div class="login-welcome">
+  <h1>Welcome Back</h1>
+  <p>Sign in to continue to your CRM</p>
+</div>
+{% endblock %}
+

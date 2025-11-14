@@ -1,0 +1,94 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem;">
+    <h1>{{ title }}</h1>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="modern-card">
+            <h3>Today's Tasks</h3>
+            <div style="font-size: 2rem; font-weight: 600; color: var(--accent);">
+                {{ today_tasks.count }}
+            </div>
+        </div>
+        <div class="modern-card">
+            <h3>Overdue Tasks</h3>
+            <div style="font-size: 2rem; font-weight: 600; color: #ef4444;">
+                {{ overdue_tasks.count }}
+            </div>
+        </div>
+        <div class="modern-card">
+            <h3>Prioritized Tasks</h3>
+            <div style="font-size: 2rem; font-weight: 600; color: var(--accent);">
+                {{ prioritized_tasks.count }}
+            </div>
+        </div>
+    </div>
+
+    <div class="ai-section">
+        <h2>Your Priority Tasks (AI Sorted)</h2>
+        <div class="modern-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Priority Score</th>
+                        <th>Urgency</th>
+                        <th>Value</th>
+                        <th>Due Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in prioritized_tasks %}
+                    <tr>
+                        <td>{{ task.name }}</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <div style="width: 100px; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                    <div style="width: {{ task.ai_priority.priority_score|floatformat:2|mul:100 }}%; height: 100%; background: var(--accent);"></div>
+                                </div>
+                                <span>{{ task.ai_priority.priority_score|floatformat:2 }}</span>
+                            </div>
+                        </td>
+                        <td>{{ task.ai_priority.urgency_score|floatformat:2 }}</td>
+                        <td>{{ task.ai_priority.value_score|floatformat:2 }}</td>
+                        <td>{{ task.next_step_date|date:"M d, Y"|default:"—" }}</td>
+                        <td>
+                            <a href="{{ task.get_absolute_url }}" class="modern-btn modern-btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">View</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">No prioritized tasks. Run task prioritization to get started.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if overdue_tasks %}
+    <div class="ai-section">
+        <h2>Overdue Tasks</h2>
+        <div class="modern-card">
+            <ul style="list-style: none; padding: 0;">
+                {% for task in overdue_tasks %}
+                <li style="padding: 1rem; border-bottom: 1px solid var(--border);">
+                    <strong>{{ task.name }}</strong>
+                    <br>
+                    <span style="color: #ef4444;">Due: {{ task.next_step_date|date:"M d, Y" }}</span>
+                    <a href="{{ task.get_absolute_url }}" class="modern-btn modern-btn-secondary" style="float: right; padding: 0.25rem 0.75rem; font-size: 0.875rem;">View</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

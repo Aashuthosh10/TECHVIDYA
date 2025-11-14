@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}Leads - CRM{% endblock %}
+{% block navbar_title %}Leads{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/modern-crm.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.nav-link {
+    color: #6B7280;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+.nav-link:hover {
+    color: #2563EB;
+    background: #F3F4F6;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-8">
+    <!-- Page Header -->
+    <div class="flex-between mb-8">
+        <div>
+            <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">Leads</h1>
+            <p class="text-gray-600 dark:text-gray-400">Manage and track your sales leads</p>
+        </div>
+        <a href="/{{ language_code }}/{{ crm_prefix }}crm/lead/add/" class="btn btn-primary">
+            ➕ Add New Lead
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="card">
+            <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">Total Leads</div>
+            <div class="text-3xl font-bold text-gray-900 dark:text-white">{{ total_leads }}</div>
+            <div class="text-sm text-green-600 mt-2">↑ 12% vs last month</div>
+        </div>
+        <div class="card">
+            <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">Hot Leads 🔥</div>
+            <div class="text-3xl font-bold text-red-600">{{ hot_leads_count }}</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">Score &gt; 80</div>
+        </div>
+        <div class="card">
+            <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">Conversion Rate</div>
+            <div class="text-3xl font-bold text-blue-600">{{ conversion_rate }}%</div>
+            <div class="text-sm text-green-600 mt-2">↑ 3.2% improvement</div>
+        </div>
+        <div class="card">
+            <div class="text-sm text-gray-600 dark:text-gray-400 mb-2">⚠️ Threat Alerts</div>
+            <div class="text-3xl font-bold text-orange-600">{{ threat_count }}</div>
+            <div class="text-sm text-gray-600 dark:text-gray-400 mt-2">Needs attention</div>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="card mb-6">
+        <form method="get" class="flex flex-wrap gap-4">
+            <!-- Search -->
+            <input type="search" name="search" value="{{ search }}" placeholder="🔍 Search leads..." class="form-input flex-1 min-w-[300px]">
+            
+            <!-- Status Filter -->
+            <select name="status" class="form-select" style="width: auto;">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>📊 Status: All</option>
+                <option value="new" {% if status_filter == 'new' %}selected{% endif %}>🆕 New</option>
+                <option value="contacted" {% if status_filter == 'contacted' %}selected{% endif %}>📞 Contacted</option>
+                <option value="qualified" {% if status_filter == 'qualified' %}selected{% endif %}>✅ Qualified</option>
+            </select>
+            
+            <!-- Score Filter -->
+            <select name="score" class="form-select" style="width: auto;">
+                <option value="all" {% if score_filter == 'all' %}selected{% endif %}>🎯 Score: All</option>
+                <option value="hot" {% if score_filter == 'hot' %}selected{% endif %}>🔥 Hot (80+)</option>
+                <option value="warm" {% if score_filter == 'warm' %}selected{% endif %}>🌡️ Warm (50-79)</option>
+                <option value="cold" {% if score_filter == 'cold' %}selected{% endif %}>❄️ Cold (&lt;50)</option>
+            </select>
+            
+            <!-- Threat Filter -->
+            <select name="threat" class="form-select" style="width: auto;">
+                <option value="all" {% if threat_filter == 'all' %}selected{% endif %}>⚠️ Threats: All</option>
+                <option value="high" {% if threat_filter == 'high' %}selected{% endif %}>🚨 High Risk</option>
+                <option value="medium" {% if threat_filter == 'medium' %}selected{% endif %}>⚠️ Medium Risk</option>
+                <option value="low" {% if threat_filter == 'low' %}selected{% endif %}>✅ Low Risk</option>
+            </select>
+            
+            <!-- Sort -->
+            <select name="sort" class="form-select" style="width: auto;">
+                <option value="-creation_date" {% if sort_by == '-creation_date' %}selected{% endif %}>Newest First</option>
+                <option value="creation_date" {% if sort_by == 'creation_date' %}selected{% endif %}>Oldest First</option>
+                <option value="first_name" {% if sort_by == 'first_name' %}selected{% endif %}>Name (A-Z)</option>
+            </select>
+            
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <a href="/{{ language_code }}/{{ crm_prefix }}crm/lead/" class="btn btn-secondary">Reset</a>
+        </form>
+    </div>
+
+    <!-- Lead Visualization Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="card">
+            <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Lead Score Distribution</h3>
+            <canvas id="scoreChart" height="250"></canvas>
+        </div>
+        <div class="card">
+            <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Conversion Funnel</h3>
+            <canvas id="funnelChart" height="250"></canvas>
+        </div>
+    </div>
+
+    <!-- Leads Table -->
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="select-all"></th>
+                    <th>Lead Name</th>
+                    <th>Company</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Threat Level</th>
+                    <th>Last Contact</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lead in leads %}
+                <tr>
+                    <td><input type="checkbox" class="lead-checkbox"></td>
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                                {{ lead.first_name|slice:":1"|upper|default:"?" }}
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-900 dark:text-white">{{ lead.full_name }}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ lead.email|default:"—" }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-gray-900 dark:text-white">{{ lead.company_name|default:"—" }}</td>
+                    <td>
+                        {% if lead.ai_score %}
+                        <div class="flex items-center gap-2">
+                            <div class="text-2xl font-bold {% if lead.ai_score >= 80 %}text-red-600{% elif lead.ai_score >= 50 %}text-orange-600{% else %}text-gray-600{% endif %}">
+                                {{ lead.ai_score }}
+                            </div>
+                            {% if lead.ai_score >= 80 %}🔥{% elif lead.ai_score >= 50 %}🌡️{% else %}❄️{% endif %}
+                        </div>
+                        {% else %}
+                        <span class="text-gray-400">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">Active</span>
+                    </td>
+                    <td>
+                        {% if lead.threat_level == 'high' %}
+                        <span class="badge badge-danger">🚨 High Risk</span>
+                        {% elif lead.threat_level == 'medium' %}
+                        <span class="badge badge-warning">⚠️ Medium</span>
+                        {% else %}
+                        <span class="badge badge-success">✅ Low</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-gray-600 dark:text-gray-400">
+                        {% if lead.creation_date %}
+                            {{ lead.creation_date|timesince }} ago
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="flex gap-2">
+                            <a href="/{{ language_code }}/{{ crm_prefix }}crm/lead/{{ lead.id }}/change/" class="btn btn-secondary btn-sm">✏️</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-8 text-gray-500">
+                        No leads found. Create your first lead!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Lead Score Distribution Chart
+const scoreCtx = document.getElementById('scoreChart');
+if (scoreCtx) {
+    new Chart(scoreCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Hot (80+)', 'Warm (50-79)', 'Cold (<50)'],
+            datasets: [{
+                data: [{{ hot_count }}, {{ warm_count }}, {{ cold_count }}],
+                backgroundColor: ['#EF4444', '#F59E0B', '#3B82F6'],
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+// Conversion Funnel Chart
+const funnelCtx = document.getElementById('funnelChart');
+if (funnelCtx) {
+    new Chart(funnelCtx, {
+        type: 'bar',
+        data: {
+            labels: ['New', 'Contacted', 'Qualified', 'Won'],
+            datasets: [{
+                label: 'Leads',
+                data: [{{ new_count }}, {{ contacted_count }}, {{ qualified_count }}, {{ won_count }}],
+                backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444'],
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+        }
+    });
+}
+
+// Select All Checkbox
+const selectAll = document.getElementById('select-all');
+if (selectAll) {
+    selectAll.addEventListener('change', function() {
+        const checkboxes = document.querySelectorAll('.lead-checkbox');
+        checkboxes.forEach(cb => cb.checked = this.checked);
+    });
+}
+</script>
+{% endblock %}
+

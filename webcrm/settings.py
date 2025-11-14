@@ -117,7 +117,8 @@ INSTALLED_APPS = [
     'chat.apps.ChatConfig',
     'voip',
     'common.apps.CommonConfig',
-    'settings'
+    'settings',
+    'ai.apps.AiConfig',
 ]
 
 MIDDLEWARE = [
@@ -206,6 +207,49 @@ CRM_REPLY_TO = ["'Do not reply' <crm@example.com>"]
 
 # List of addresses to which users are not allowed to send mail.
 NOT_ALLOWED_EMAILS = []
+
+# ---- AI & Automation settings ---- #
+
+# AI Provider Configuration
+AI_PROVIDERS = {
+    'primary': 'openai',  # Options: 'openai', 'claude', 'gemini'
+    'fallback_order': ['openai', 'claude', 'gemini'],
+    'openai': {
+        'api_key': '',  # Set via environment variable OPENAI_API_KEY
+        'model': 'gpt-4',
+        'fallback_model': 'gpt-3.5-turbo',
+    },
+    'claude': {
+        'api_key': '',  # Set via environment variable ANTHROPIC_API_KEY
+        'model': 'claude-sonnet-4-20250514',
+    },
+    'gemini': {
+        'api_key': '',  # Set via environment variable GEMINI_API_KEY
+        'model': 'gemini-pro',
+    },
+}
+
+# ML Model Configuration
+AI_MODEL_STORAGE_PATH = BASE_DIR / 'media' / 'ai_models'
+AI_MODEL_STORAGE_PATH.mkdir(parents=True, exist_ok=True)
+
+# Feature Flags
+AI_FEATURES = {
+    'lead_scoring_enabled': True,
+    'sales_prediction_enabled': True,
+    'email_generation_enabled': True,
+    'task_prioritization_enabled': True,
+}
+
+# Model Training Configuration
+AI_TRAINING = {
+    'retrain_lead_scoring_days': 7,  # Retrain model every 7 days
+    'min_training_samples': 50,  # Minimum samples needed to train
+    'confidence_threshold': 0.7,  # Minimum confidence for predictions
+}
+
+# Cache Configuration
+AI_CACHE_TIMEOUT = 3600  # Cache predictions for 1 hour
 
 # List of applications on the main page and in the left sidebar.
 APP_ON_INDEX_PAGE = [

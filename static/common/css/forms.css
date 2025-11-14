@@ -1,0 +1,1025 @@
+/* Modern Form Component Library for Django CRM */
+/* Beautiful, accessible forms with floating labels and smooth interactions */
+
+/* ============================================
+   Form Container & Layout
+   ============================================ */
+.form-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+}
+
+.form-section {
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-section-header {
+  font-size: var(--font-heading-2);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-md);
+  font-family: 'Poppins', sans-serif;
+}
+
+.form-section-separator {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border) 20%,
+    var(--border) 80%,
+    transparent
+  );
+  margin: var(--spacing-md) 0 var(--spacing-lg) 0;
+  border: none;
+}
+
+/* Two-column grid layout for desktop */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-lg);
+}
+
+@media (min-width: 768px) {
+  .form-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ============================================
+   Base Form Group (Floating Label Container)
+   ============================================ */
+.form-group {
+  position: relative;
+  margin-bottom: var(--spacing-lg);
+  width: 100%;
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+/* ============================================
+   Input Field Base Styles
+   ============================================ */
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  height: 56px;
+  padding: 16px;
+  font-size: var(--font-body);
+  font-family: 'Inter', sans-serif;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  transition: all var(--transition-base) cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+  box-sizing: border-box;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.form-input::placeholder {
+  color: transparent;
+}
+
+.form-input:focus::placeholder {
+  color: var(--text-tertiary);
+  opacity: 0.5;
+}
+
+/* ============================================
+   Floating Label
+   ============================================ */
+.form-label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--font-body);
+  color: var(--text-secondary);
+  pointer-events: none;
+  transition: all var(--transition-base) cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--bg-primary);
+  padding: 0 var(--spacing-xs);
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.form-input:focus + .form-label,
+.form-input:not(:placeholder-shown) + .form-label,
+.form-select:focus + .form-label,
+.form-select:not([value=""]) + .form-label,
+.form-textarea:focus + .form-label,
+.form-textarea:not(:placeholder-shown) + .form-label {
+  top: 0;
+  left: var(--spacing-sm);
+  font-size: var(--font-small);
+  color: var(--accent);
+  transform: translateY(0);
+  background: var(--bg-primary);
+}
+
+/* Required field indicator */
+.form-label.required::after {
+  content: ' *';
+  color: var(--error);
+  margin-left: 2px;
+}
+
+/* ============================================
+   Input States
+   ============================================ */
+
+/* Error State */
+.form-group.has-error .form-input,
+.form-group.has-error .form-select,
+.form-group.has-error .form-textarea {
+  border-color: var(--error);
+  animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.form-group.has-error .form-label {
+  color: var(--error);
+}
+
+.form-error {
+  display: block;
+  color: var(--error);
+  font-size: var(--font-small);
+  margin-top: var(--spacing-xs);
+  padding-left: var(--spacing-sm);
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+  20%, 40%, 60%, 80% { transform: translateX(4px); }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Success State */
+.form-group.has-success .form-input,
+.form-group.has-success .form-select,
+.form-group.has-success .form-textarea {
+  border-color: var(--success);
+  padding-right: 48px;
+}
+
+.form-group.has-success::after {
+  content: '✓';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--success);
+  font-size: 20px;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+/* Disabled State */
+.form-input:disabled,
+.form-select:disabled,
+.form-textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--bg-tertiary);
+}
+
+/* ============================================
+   Help Text
+   ============================================ */
+.form-help {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--font-small);
+  margin-top: var(--spacing-xs);
+  padding-left: var(--spacing-sm);
+}
+
+/* ============================================
+   Input Variants
+   ============================================ */
+
+/* Email Input */
+.form-input[type="email"] {
+  padding-right: 48px;
+}
+
+.form-group.email-input::before {
+  content: '✉';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Phone Input */
+.form-input[type="tel"] {
+  padding-right: 48px;
+}
+
+.form-group.phone-input::before {
+  content: '📞';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* URL Input */
+.form-input[type="url"] {
+  padding-right: 48px;
+}
+
+.form-group.url-input::before {
+  content: '🔗';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Currency Input */
+.form-group.currency-input {
+  position: relative;
+}
+
+.form-group.currency-input::before {
+  content: '$';
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--font-body);
+  color: var(--text-secondary);
+  font-weight: 500;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.form-group.currency-input .form-input {
+  padding-left: 32px;
+}
+
+/* Date Input */
+.form-input[type="date"],
+.form-input[type="datetime-local"] {
+  padding-right: 48px;
+}
+
+.form-group.date-input::before {
+  content: '📅';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Number Input */
+.form-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.form-input[type="number"]::-webkit-outer-spin-button,
+.form-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ============================================
+   Select / Dropdown
+   ============================================ */
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.form-select:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232563eb' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+}
+
+/* Custom Dropdown (for advanced features) */
+.custom-dropdown {
+  position: relative;
+}
+
+.custom-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-primary);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+  animation: slideDown 0.3s ease-out;
+  display: none;
+}
+
+.custom-dropdown-panel.open {
+  display: block;
+}
+
+.custom-dropdown-option {
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.custom-dropdown-option:hover,
+.custom-dropdown-option.highlighted {
+  background: var(--bg-secondary);
+}
+
+.custom-dropdown-option.selected {
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.custom-dropdown-option.selected::after {
+  content: '✓';
+  color: var(--accent);
+  font-weight: bold;
+}
+
+.custom-dropdown-search {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid var(--border);
+}
+
+.custom-dropdown-search input {
+  width: 100%;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-small);
+}
+
+/* ============================================
+   Textarea
+   ============================================ */
+.form-textarea {
+  min-height: 120px;
+  resize: vertical;
+  padding-top: 20px;
+}
+
+.form-textarea + .form-label {
+  top: 20px;
+  transform: none;
+}
+
+.form-textarea:focus + .form-label,
+.form-textarea:not(:placeholder-shown) + .form-label {
+  top: 0;
+  transform: translateY(0);
+}
+
+/* Character Counter */
+.form-char-counter {
+  position: absolute;
+  bottom: var(--spacing-xs);
+  right: var(--spacing-sm);
+  font-size: var(--font-small);
+  color: var(--text-tertiary);
+  background: var(--bg-primary);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.form-group.has-error .form-char-counter {
+  color: var(--error);
+}
+
+/* ============================================
+   Checkbox
+   ============================================ */
+.form-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  cursor: pointer;
+}
+
+.form-checkbox {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.form-checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.form-checkbox:checked::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  animation: checkmark 0.2s ease-out;
+}
+
+@keyframes checkmark {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.form-checkbox-label {
+  font-size: var(--font-body);
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ============================================
+   Radio Buttons
+   ============================================ */
+.form-radio-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  cursor: pointer;
+}
+
+.form-radio {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-primary);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.form-radio:checked {
+  border-color: var(--accent);
+}
+
+.form-radio:checked::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: radioDot 0.2s ease-out;
+}
+
+@keyframes radioDot {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.form-radio-label {
+  font-size: var(--font-body);
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Radio Group Container */
+.form-radio-group-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+/* ============================================
+   Switch / Toggle
+   ============================================ */
+.form-switch-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.form-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--border);
+  transition: all var(--transition-base);
+  flex-shrink: 0;
+}
+
+.form-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  transition: transform var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-switch:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.form-switch:checked::after {
+  transform: translateX(20px);
+}
+
+.form-switch-label {
+  font-size: var(--font-body);
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ============================================
+   File Upload
+   ============================================ */
+.form-file-upload {
+  position: relative;
+  margin-bottom: var(--spacing-lg);
+}
+
+.form-file-dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-2xl);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  background: var(--bg-secondary);
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+}
+
+.form-file-dropzone:hover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+.form-file-dropzone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  transform: scale(1.02);
+}
+
+.form-file-icon {
+  font-size: 48px;
+  opacity: 0.5;
+}
+
+.form-file-text {
+  color: var(--text-secondary);
+  font-size: var(--font-body);
+}
+
+.form-file-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+/* File Preview */
+.form-file-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+}
+
+.form-file-item {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm);
+  background: var(--bg-secondary);
+}
+
+.form-file-item-image {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--spacing-xs);
+}
+
+.form-file-item-name {
+  font-size: var(--font-small);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-file-item-size {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.form-file-item-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--error);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-fast);
+}
+
+.form-file-item-remove:hover {
+  transform: scale(1.1);
+}
+
+/* Progress Bar */
+.form-file-progress {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-top: var(--spacing-xs);
+}
+
+.form-file-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+/* ============================================
+   Form Buttons
+   ============================================ */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--border);
+}
+
+.form-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-size: var(--font-body);
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-width: 120px;
+  font-family: 'Inter', sans-serif;
+}
+
+.form-button-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.form-button-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.form-button-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 2px solid var(--border);
+}
+
+.form-button-secondary:hover:not(:disabled) {
+  background: var(--bg-secondary);
+  border-color: var(--accent);
+}
+
+/* Button States */
+.form-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.form-button.loading {
+  position: relative;
+  color: transparent;
+  pointer-events: none;
+}
+
+.form-button.loading::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.form-button.success::after {
+  content: '✓';
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+/* ============================================
+   Form Loading State
+   ============================================ */
+.form-loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.form-loading::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.5);
+  z-index: 10;
+  border-radius: var(--radius-lg);
+}
+
+[data-theme="dark"] .form-loading::before {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.form-loading .form-input,
+.form-loading .form-select,
+.form-loading .form-textarea,
+.form-loading .form-button {
+  opacity: 0.6;
+}
+
+/* ============================================
+   Tags / Chips
+   ============================================ */
+.form-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.form-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: var(--font-small);
+  color: var(--text-primary);
+  cursor: default;
+}
+
+.form-tag-remove {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  padding: 0;
+  transition: background var(--transition-fast);
+}
+
+.form-tag-remove:hover {
+  background: var(--error);
+}
+
+.form-tag-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-full);
+  font-size: var(--font-small);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.form-tag-add:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ============================================
+   Responsive Design
+   ============================================ */
+@media (max-width: 767px) {
+  .form-container {
+    padding: var(--spacing-md);
+  }
+
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-button {
+    width: 100%;
+  }
+
+  .form-file-preview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ============================================
+   Dark Mode Enhancements
+   ============================================ */
+[data-theme="dark"] .form-input,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .form-textarea {
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .form-label {
+  background: var(--bg-primary);
+}
+
+[data-theme="dark"] .form-input:focus + .form-label,
+[data-theme="dark"] .form-input:not(:placeholder-shown) + .form-label,
+[data-theme="dark"] .form-select:focus + .form-label,
+[data-theme="dark"] .form-textarea:focus + .form-label,
+[data-theme="dark"] .form-textarea:not(:placeholder-shown) + .form-label {
+  background: var(--bg-primary);
+}
+
+[data-theme="dark"] .custom-dropdown-panel {
+  background: var(--color-surface);
+  border-color: var(--border);
+}
+
+[data-theme="dark"] .form-file-dropzone {
+  background: var(--color-surface);
+}
+
+/* ============================================
+   Accessibility
+   ============================================ */
+.form-input:focus-visible,
+.form-select:focus-visible,
+.form-textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.form-checkbox:focus-visible,
+.form-radio:focus-visible,
+.form-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ARIA live region for announcements */
+.aria-live {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+

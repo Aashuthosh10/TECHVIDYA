@@ -1,0 +1,99 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; max-width: 800px;">
+    <h1>{{ title }}</h1>
+
+    <form method="post" class="modern-card" style="padding: 2rem;">
+        {% csrf_token %}
+
+        <div style="margin-bottom: 1.5rem;">
+            <label for="object_type" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Select Type:</label>
+            <select name="object_type" id="object_type" class="modern-select" required onchange="updateObjectSelect()">
+                <option value="">-- Select --</option>
+                <option value="lead">Lead</option>
+                <option value="deal">Deal</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;" id="object_select_container">
+            <label for="object_id" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Select Object:</label>
+            <select name="object_id" id="object_id" class="modern-select" required>
+                <option value="">-- Select an object first --</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <label for="email_type" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Email Type:</label>
+            <select name="email_type" id="email_type" class="modern-select" required>
+                <option value="">-- Select --</option>
+                <option value="follow_up" data-object="lead">Follow Up (Lead)</option>
+                <option value="cold_outreach" data-object="lead">Cold Outreach (Lead)</option>
+                <option value="proposal" data-object="deal">Proposal (Deal)</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;" id="pain_point_container" style="display: none;">
+            <label for="pain_point" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Pain Point:</label>
+            <input type="text" name="pain_point" id="pain_point" class="modern-input" placeholder="e.g., Streamlining sales process">
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <label for="context" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Additional Context (optional):</label>
+            <textarea name="context" id="context" class="modern-textarea" rows="4" placeholder="Any additional context for the email..."></textarea>
+        </div>
+
+        <button type="submit" class="modern-btn modern-btn-primary">Generate Email</button>
+    </form>
+</div>
+
+<script>
+function updateObjectSelect() {
+    const objectType = document.getElementById('object_type').value;
+    const objectSelect = document.getElementById('object_id');
+    const emailType = document.getElementById('email_type');
+    
+    objectSelect.innerHTML = '<option value="">-- Select --</option>';
+    
+    if (objectType === 'lead') {
+        {% for lead in leads %}
+        objectSelect.innerHTML += '<option value="{{ lead.id }}">{{ lead.full_name }} - {{ lead.company_name|default:"" }}</option>';
+        {% endfor %}
+        // Filter email types for leads
+        Array.from(emailType.options).forEach(opt => {
+            opt.style.display = opt.dataset.object === 'lead' || !opt.dataset.object ? '' : 'none';
+        });
+    } else if (objectType === 'deal') {
+        {% for deal in deals %}
+        objectSelect.innerHTML += '<option value="{{ deal.id }}">{{ deal.name }} - ${{ deal.amount|default:"0" }}</option>';
+        {% endfor %}
+        // Filter email types for deals
+        Array.from(emailType.options).forEach(opt => {
+            opt.style.display = opt.dataset.object === 'deal' || !opt.dataset.object ? '' : 'none';
+        });
+    }
+    
+    // Show/hide pain point field
+    const painPointContainer = document.getElementById('pain_point_container');
+    if (emailType.value === 'cold_outreach') {
+        painPointContainer.style.display = 'block';
+    } else {
+        painPointContainer.style.display = 'none';
+    }
+}
+
+document.getElementById('email_type').addEventListener('change', function() {
+    const painPointContainer = document.getElementById('pain_point_container');
+    if (this.value === 'cold_outreach') {
+        painPointContainer.style.display = 'block';
+    } else {
+        painPointContainer.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}
+
+

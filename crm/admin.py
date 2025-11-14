@@ -28,6 +28,8 @@ from crm.models import Request
 from crm.models import Tag
 from crm.models import Shipment
 from crm.models import Stage
+from crm.models import Activity
+from crm.models import Revenue
 from crm.site import companyadmin
 from crm.site import dealadmin
 from crm.site import contactadmin
@@ -467,6 +469,8 @@ admin.site.register(Request, RequestAdmin)
 admin.site.register(Shipment, ShipmentAdmin)
 admin.site.register(Stage, StageAdmin)
 admin.site.register(Tag, tagadmin.TagAdmin)
+admin.site.register(Activity, MyModelAdmin)
+admin.site.register(Revenue, MyModelAdmin)
 
 crm_site.register(City, cityadmin.CityAdmin)
 crm_site.register(Company, companyadmin.CompanyAdmin)
@@ -480,3 +484,5 @@ crm_site.register(Product, productadmin.ProductAdmin)
 crm_site.register(Request, requestadmin.RequestAdmin)
 crm_site.register(Shipment, ShipmentAdmin)
 crm_site.register(Tag, tagadmin.TagAdmin)
+crm_site.register(Activity, MyModelAdmin)
+crm_site.register(Revenue, MyModelAdmin)

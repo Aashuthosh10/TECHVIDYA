@@ -75,3 +75,19 @@ class Lead(BaseCounterparty, BaseContact, Base1):
         if self.disqualified:
             full_name = f"({_('Disqualified')}) {full_name}"
         return full_name
+
+    @property
+    def lead_score(self):
+        """Get cached lead score from AI model"""
+        try:
+            return self.ai_score.score
+        except:
+            return None
+
+    @property
+    def score_category(self):
+        """Get score category: hot, warm, cold"""
+        try:
+            return self.ai_score.score_category
+        except:
+            return None

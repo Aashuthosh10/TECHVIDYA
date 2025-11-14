@@ -43,6 +43,7 @@ class LeadAdmin(CrmModelAdmin):
         'the_full_name',
         'the_email',
         'display_company_name',
+        'ai_lead_score',
         'person',
         'newsletters_subscriptions',
         'created'
@@ -51,7 +52,8 @@ class LeadAdmin(CrmModelAdmin):
     list_filter = (
         IsDisqualifiedFilter,
         ByOwnerFilter,
-        TagFilter
+        TagFilter,
+        'ai_score__score',
     )
     raw_id_fields = (
         'city',
@@ -263,6 +265,20 @@ class LeadAdmin(CrmModelAdmin):
     def warning(self, instance):       # NOQA
         txt = _('This Lead is disqualified! Please read the description.')
         return mark_safe(f'<span style="color: var(--error-fg);">{txt}</span>')
+
+    @admin.display(description=_('AI Score'), ordering='ai_score__score')
+    def ai_lead_score(self, obj):
+        try:
+            score = obj.ai_score.score
+            category = obj.ai_score.score_category
+            color = '#ef4444' if category == 'hot' else '#f59e0b' if category == 'warm' else '#6b7280'
+            return mark_safe(
+                f'<span style="display: inline-block; padding: 0.25rem 0.75rem; '
+                f'border-radius: 9999px; font-weight: 600; font-size: 0.875rem; '
+                f'background: {color}; color: white;">{score}/100</span>'
+            )
+        except:
+            return mark_safe('<span style="color: var(--body-quiet-color);">—</span>')
 
 
 # -- Custom Methods-- #

@@ -17,3 +17,5 @@ from crm.models.tag import Tag
 from crm.models.product import Product
 from crm.models.output import Output
 from crm.models.output import Shipment
+from crm.models.activity import Activity
+from crm.models.revenue import Revenue

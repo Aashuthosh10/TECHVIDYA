@@ -1,0 +1,51 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; max-width: 900px;">
+    <h1>{{ title }}</h1>
+
+    <div class="modern-card" style="padding: 2rem;">
+        <div style="margin-bottom: 1.5rem;">
+            <strong>Subject:</strong>
+            <div style="font-size: 1.25rem; margin-top: 0.5rem;">{{ generated_email.subject }}</div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <strong>Email Type:</strong>
+            <span class="modern-badge">{{ generated_email.get_email_type_display }}</span>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <strong>Generated Content:</strong>
+            <div style="margin-top: 1rem; padding: 1.5rem; background: var(--bg-secondary); border-radius: var(--radius-md); white-space: pre-wrap;">{{ generated_email.generated_content }}</div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <strong>AI Provider:</strong> {{ generated_email.provider_used|title }}
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <strong>Generated:</strong> {{ generated_email.created_at|date:"M d, Y H:i" }}
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <a href="{% url 'ai:generate_email' %}" class="modern-btn modern-btn-secondary">Generate Another</a>
+            <button onclick="copyToClipboard()" class="modern-btn modern-btn-primary">Copy Email</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard() {
+    const content = `Subject: {{ generated_email.subject|escapejs }}\n\n{{ generated_email.generated_content|escapejs }}`;
+    navigator.clipboard.writeText(content).then(() => {
+        alert('Email copied to clipboard!');
+    });
+}
+</script>
+{% endblock %}
+
+

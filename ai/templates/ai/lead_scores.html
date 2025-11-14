@@ -1,0 +1,63 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem;">
+    <h1>{{ title }}</h1>
+
+    <div style="margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="search" placeholder="Search leads..." value="{{ search }}" class="modern-input" style="width: 300px;">
+            <select name="category" class="modern-select">
+                <option value="">All Categories</option>
+                <option value="hot" {% if category == 'hot' %}selected{% endif %}>Hot (70+)</option>
+                <option value="warm" {% if category == 'warm' %}selected{% endif %}>Warm (40-69)</option>
+                <option value="cold" {% if category == 'cold' %}selected{% endif %}>Cold (<40)</option>
+            </select>
+            <button type="submit" class="modern-btn modern-btn-primary">Filter</button>
+            <a href="{% url 'ai:lead_scores' %}" class="modern-btn modern-btn-secondary">Clear</a>
+        </form>
+    </div>
+
+    <div class="modern-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Lead Name</th>
+                    <th>Company</th>
+                    <th>Score</th>
+                    <th>Category</th>
+                    <th>Last Calculated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for score in lead_scores %}
+                <tr>
+                    <td>{{ score.lead.full_name }}</td>
+                    <td>{{ score.lead.company_name|default:"—" }}</td>
+                    <td>
+                        <span class="score-badge score-{{ score.score_category }}" style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px; font-weight: 600; font-size: 0.875rem; background: {% if score.score >= 70 %}#ef4444{% elif score.score >= 40 %}#f59e0b{% else %}#6b7280{% endif %}; color: white;">
+                            {{ score.score }}/100
+                        </span>
+                    </td>
+                    <td>{{ score.score_category|title }}</td>
+                    <td>{{ score.calculated_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <a href="{{ score.lead.get_absolute_url }}" class="modern-btn modern-btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">View</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No lead scores found. Run lead scoring to calculate scores.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+

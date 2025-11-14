@@ -1,0 +1,340 @@
+/**
+ * ============================================================================
+ * BASE STYLES - Tailwind CSS Integration
+ * ============================================================================
+ * 
+ * This file contains:
+ * - Tailwind CSS directives
+ * - Global resets and base styles
+ * - Smooth scrolling behavior
+ * - Focus visible styles (accessibility)
+ * - Custom scrollbar styles
+ * - Base typography, link, and button styles
+ * 
+ * IMPORTANT: Load design-system.css BEFORE this file to ensure CSS variables
+ * are available for Tailwind to use.
+ * 
+ * ============================================================================
+ */
+
+/* Tailwind CSS Directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   GLOBAL RESETS & BASE STYLES
+   ============================================================================ */
+
+@layer base {
+  /* Box Sizing Reset */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Margin/Padding Reset */
+  * {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* HTML & Body Base Styles */
+  html {
+    /* Smooth Scrolling */
+    scroll-behavior: smooth;
+    
+    /* Font Rendering */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    /* Font Family */
+    font-family: var(--font-family-sans, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+    
+    /* Typography */
+    font-size: var(--font-size-body, 16px);
+    line-height: var(--font-line-height-body, 1.6);
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-primary);
+    
+    /* Smooth Transitions */
+    transition: background-color var(--transition-base, 300ms ease-in-out),
+                color var(--transition-base, 300ms ease-in-out);
+  }
+
+  /* ==========================================================================
+     FOCUS VISIBLE STYLES - Accessibility
+     ========================================================================== */
+  
+  /* Focus indicators for keyboard navigation */
+  *:focus-visible {
+    outline: 2px solid var(--color-border-focus, var(--color-primary-600));
+    outline-offset: 2px;
+    outline-style: solid;
+    border-radius: var(--radius-sm, 4px);
+  }
+
+  /* Remove default focus outline for mouse users */
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Enhanced focus for interactive elements */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-border-focus, var(--color-primary-600));
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-primary-100);
+  }
+
+  /* ==========================================================================
+     CUSTOM SCROLLBAR STYLES
+     Minimal, modern design for light and dark modes
+     ========================================================================== */
+  
+  /* Webkit Browsers (Chrome, Safari, Edge) */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-secondary);
+    border-radius: var(--radius-full, 9999px);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gray-400);
+    border-radius: var(--radius-full, 9999px);
+    border: 2px solid var(--color-bg-secondary);
+    transition: background-color var(--transition-base, 300ms ease-in-out);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-500);
+  }
+
+  /* Dark Mode Scrollbar */
+  @media (prefers-color-scheme: dark) {
+    ::-webkit-scrollbar-thumb {
+      background: var(--color-gray-600);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--color-gray-500);
+    }
+  }
+
+  [data-theme="dark"] ::-webkit-scrollbar-thumb,
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--color-gray-600);
+  }
+
+  [data-theme="dark"] ::-webkit-scrollbar-thumb:hover,
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-gray-500);
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-400) var(--color-bg-secondary);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    * {
+      scrollbar-color: var(--color-gray-600) var(--color-bg-secondary);
+    }
+  }
+
+  [data-theme="dark"] *,
+  .dark * {
+    scrollbar-color: var(--color-gray-600) var(--color-bg-secondary);
+  }
+
+  /* ==========================================================================
+     BASE TYPOGRAPHY STYLES
+     ========================================================================== */
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-family-display, 'Poppins', system-ui, sans-serif);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text-primary);
+    margin-top: 0;
+  }
+
+  h1 {
+    font-size: var(--font-size-h1, 36px);
+    line-height: var(--font-line-height-h1, 1.2);
+    letter-spacing: var(--font-letter-spacing-h1, -0.01em);
+    font-weight: var(--font-weight-h1, 600);
+  }
+
+  h2 {
+    font-size: var(--font-size-h2, 24px);
+    line-height: var(--font-line-height-h2, 1.3);
+    letter-spacing: var(--font-letter-spacing-h2, 0);
+    font-weight: var(--font-weight-h2, 600);
+  }
+
+  h3 {
+    font-size: var(--font-size-h3, 20px);
+    line-height: var(--font-line-height-h3, 1.4);
+    letter-spacing: var(--font-letter-spacing-h3, 0);
+    font-weight: var(--font-weight-h3, 500);
+  }
+
+  p {
+    margin-bottom: var(--spacing-md, 16px);
+    color: var(--color-text-primary);
+  }
+
+  /* ==========================================================================
+     BASE LINK STYLES
+     ========================================================================== */
+  
+  a {
+    color: var(--color-primary-600);
+    text-decoration: none;
+    transition: color var(--transition-fast, 150ms ease-in-out);
+  }
+
+  a:hover {
+    color: var(--color-primary-700);
+    text-decoration: underline;
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 4px);
+  }
+
+  /* ==========================================================================
+     BASE BUTTON RESET STYLES
+     ========================================================================== */
+  
+  button {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    transition: all var(--transition-fast, 150ms ease-in-out);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* ==========================================================================
+     BASE INPUT STYLES
+     ========================================================================== */
+  
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md, 8px);
+    padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+    transition: all var(--transition-fast, 150ms ease-in-out);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-primary-100);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-text-tertiary);
+    opacity: 0.7;
+  }
+
+  /* ==========================================================================
+     THEME TRANSITION SYSTEM
+     Smooth transitions for dark mode switching
+     ========================================================================== */
+  
+  /* Prevent transitions on page load */
+  .no-transitions * {
+    transition: none !important;
+  }
+  
+  /* Enable smooth theme transitions */
+  body,
+  .navbar,
+  .sidebar,
+  .card,
+  .btn,
+  input,
+  textarea,
+  select {
+    transition: background-color 0.3s ease,
+                color 0.3s ease,
+                border-color 0.3s ease,
+                box-shadow 0.3s ease;
+  }
+  
+  /* Special elements need immediate transition */
+  .theme-toggle-icon {
+    transition: transform 0.3s ease, opacity 0.2s ease;
+  }
+
+  /* ==========================================================================
+     REDUCED MOTION SUPPORT
+     Respect user's motion preferences
+     ========================================================================== */
+  
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ============================================================================
+   CUSTOM COMPONENTS LAYER
+   Add custom component styles here if needed
+   ============================================================================ */
+
+@layer components {
+  /* Custom components can be added here */
+}
+
+/* ============================================================================
+   CUSTOM UTILITIES LAYER
+   Add custom utility classes here if needed
+   ============================================================================ */
+
+@layer utilities {
+  /* Custom utilities can be added here */
+}
+

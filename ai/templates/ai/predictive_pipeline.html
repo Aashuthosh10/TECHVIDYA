@@ -1,0 +1,82 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem;">
+    <h1>{{ title }}</h1>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <div class="modern-card">
+            <h3>Total Predicted Value</h3>
+            <div style="font-size: 2rem; font-weight: 600; color: var(--accent);">
+                ${{ total_predicted_value|floatformat:0|default:"0" }}
+            </div>
+        </div>
+        <div class="modern-card">
+            <h3>High Probability</h3>
+            <div style="font-size: 2rem; font-weight: 600; color: #10b981;">
+                {{ high_prob_count }}
+            </div>
+            <p>Deals with >70% probability</p>
+        </div>
+        <div class="modern-card">
+            <h3>Medium Probability</h3>
+            <div style="font-size: 2rem; font-weight: 600; color: #f59e0b;">
+                {{ medium_prob_count }}
+            </div>
+            <p>Deals with 40-70% probability</p>
+        </div>
+        <div class="modern-card">
+            <h3>Low Probability</h3>
+            <div style="font-size: 2rem; font-weight: 600; color: #6b7280;">
+                {{ low_prob_count }}
+            </div>
+            <p>Deals with <40% probability</p>
+        </div>
+    </div>
+
+    <div class="modern-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Deal Name</th>
+                    <th>Probability</th>
+                    <th>Predicted Value</th>
+                    <th>Predicted Close Date</th>
+                    <th>Confidence</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr>
+                    <td>{{ pred.deal.name }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="width: 100px; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+                                <div style="width: {{ pred.probability|floatformat:0 }}%; height: 100%; background: {% if pred.probability >= 0.7 %}#10b981{% elif pred.probability >= 0.4 %}#f59e0b{% else %}#6b7280{% endif %};"></div>
+                            </div>
+                            <span>{{ pred.probability|floatformat:0 }}%</span>
+                        </div>
+                    </td>
+                    <td>${{ pred.predicted_value|floatformat:2|default:"—" }}</td>
+                    <td>{{ pred.predicted_close_date|date:"M d, Y"|default:"—" }}</td>
+                    <td>{{ pred.confidence|floatformat:0 }}%</td>
+                    <td>
+                        <a href="{{ pred.deal.get_absolute_url }}" class="modern-btn modern-btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">View Deal</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No predictions available. Run deal prediction to generate forecasts.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+

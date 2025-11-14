@@ -1,0 +1,680 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sign in to your CRM account">
+    <meta name="theme-color" content="#2563EB">
+    <title>Sign In - Django CRM</title>
+    
+    {# Include Design System #}
+    {% include "includes/head.html" %}
+    
+    {# Tailwind CSS CDN for utility classes #}
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /**
+         * ============================================================================
+         * STUNNING LOGIN PAGE - Premium SaaS Design
+         * ============================================================================
+         * Inspired by: Apple iCloud, Notion, Linear
+         * First impression that wins hackathon judges
+         * ============================================================================
+         */
+
+        /* ========================================================================
+           ANIMATED GRADIENT BACKGROUND
+           ======================================================================== */
+        @keyframes gradient-shift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .login-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #1E3A8A, #3B82F6, #60A5FA, #93C5FD);
+            background-size: 400% 400%;
+            animation: gradient-shift 15s ease infinite;
+            z-index: 0;
+            opacity: 0;
+            animation: gradient-shift 15s ease infinite, fadeIn 0.5s ease-in forwards;
+        }
+
+        /* ========================================================================
+           FLOATING BLOB SHAPES
+           ======================================================================== */
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            33% {
+                transform: translate(30px, -30px) rotate(120deg);
+            }
+            66% {
+                transform: translate(-20px, 20px) rotate(240deg);
+            }
+        }
+
+        .floating-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.2;
+            animation: float 20s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 200px;
+            height: 200px;
+            background: #3B82F6;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 250px;
+            height: 250px;
+            background: #8B5CF6;
+            top: 40%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .blob-3 {
+            width: 300px;
+            height: 300px;
+            background: #EC4899;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation-delay: 4s;
+        }
+
+        /* ========================================================================
+           GLASSMORPHISM LOGIN CARD
+           ======================================================================== */
+        .login-card {
+            position: relative;
+            z-index: 10;
+            max-width: 450px;
+            width: 95%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-2xl, 24px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            padding: var(--spacing-2xl, 48px);
+            margin: 0 auto;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: cardFadeIn 0.8s ease-out 0.2s forwards;
+        }
+
+        @keyframes cardFadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ========================================================================
+           HEADER STYLES
+           ======================================================================== */
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-title {
+            font-size: var(--font-size-display, 48px);
+            font-weight: var(--font-weight-display, 700);
+            color: #FFFFFF;
+            letter-spacing: var(--font-letter-spacing-display, -0.02em);
+            line-height: var(--font-line-height-display, 1.1);
+            margin: 0 0 8px 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .login-subtitle {
+            font-size: var(--font-size-body-large, 18px);
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+            font-weight: 400;
+            line-height: var(--font-line-height-body, 1.6);
+        }
+
+        /* ========================================================================
+           GOOGLE OAUTH BUTTON
+           ======================================================================== */
+        .google-button {
+            width: 100%;
+            height: 56px;
+            background: #FFFFFF;
+            color: var(--color-gray-800, #1F2937);
+            border: none;
+            border-radius: var(--radius-lg, 12px);
+            font-size: var(--font-size-body, 16px);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm, 12px);
+            cursor: pointer;
+            transition: all var(--transition-fast, 0.2s) cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.1));
+            text-decoration: none;
+            margin-bottom: var(--spacing-lg, 24px);
+        }
+
+        .google-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .google-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .google-logo {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ========================================================================
+           DIVIDER
+           ======================================================================== */
+        .divider {
+            position: relative;
+            text-align: center;
+            margin: 24px 0;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .divider-text {
+            position: relative;
+            display: inline-block;
+            padding: 0 16px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        /* ========================================================================
+           FORM STYLES
+           ======================================================================== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 52px;
+            padding: 0 var(--spacing-md, 16px);
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius-lg, 12px);
+            color: #FFFFFF;
+            font-size: var(--font-size-body, 16px);
+            transition: all var(--transition-fast, 0.2s) ease;
+            box-sizing: border-box;
+        }
+
+        /* Style Django form fields if rendered directly */
+        #id_username,
+        #id_password {
+            width: 100%;
+            height: 52px;
+            padding: 0 var(--spacing-md, 16px);
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: var(--radius-lg, 12px);
+            color: #FFFFFF;
+            font-size: var(--font-size-body, 16px);
+            transition: all var(--transition-fast, 0.2s) ease;
+            box-sizing: border-box;
+        }
+
+        #id_username::placeholder,
+        #id_password::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        #id_username:focus,
+        #id_password:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+        }
+
+        /* ========================================================================
+           REMEMBER ME & FORGOT PASSWORD
+           ======================================================================== */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            accent-color: #2563EB;
+        }
+
+        .remember-me label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .forgot-password {
+            font-size: 14px;
+            color: #FFFFFF;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.2s ease;
+        }
+
+        .forgot-password:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        /* ========================================================================
+           SUBMIT BUTTON
+           ======================================================================== */
+        .submit-button {
+            width: 100%;
+            height: 56px;
+            background: #FFFFFF;
+            color: var(--color-primary-600, #2563EB);
+            border: none;
+            border-radius: var(--radius-lg, 12px);
+            font-size: var(--font-size-body, 16px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast, 0.2s) cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+            opacity: 0.95;
+        }
+
+        .submit-button:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ========================================================================
+           FOOTER
+           ======================================================================== */
+        .login-footer {
+            text-align: center;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-footer-text {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+        }
+
+        .login-footer-link {
+            color: #FFFFFF;
+            font-weight: 600;
+            text-decoration: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .login-footer-link:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        /* ========================================================================
+           ERROR MESSAGES
+           ======================================================================== */
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-left: 4px solid #EF4444;
+            color: #FFFFFF;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========================================================================
+           RESPONSIVE DESIGN
+           ======================================================================== */
+        @media (max-width: 1023px) {
+            /* Tablet adjustments */
+            .login-card {
+                padding: 40px 32px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Mobile adjustments */
+            .login-card {
+                padding: var(--spacing-xl, 32px) var(--spacing-lg, 24px);
+                width: 95%;
+            }
+
+            .login-title {
+                font-size: 36px;
+            }
+
+            .login-subtitle {
+                font-size: 16px;
+            }
+
+            .blob-1,
+            .blob-2,
+            .blob-3 {
+                filter: blur(40px);
+            }
+
+            .blob-1 {
+                width: 150px;
+                height: 150px;
+            }
+
+            .blob-2 {
+                width: 180px;
+                height: 180px;
+            }
+
+            .blob-3 {
+                width: 200px;
+                height: 200px;
+            }
+
+            .form-options {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 24px 20px;
+            }
+
+            .login-title {
+                font-size: 32px;
+            }
+        }
+
+        /* ========================================================================
+           ACCESSIBILITY
+           ======================================================================== */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* Focus visible for keyboard navigation */
+        .form-input:focus-visible,
+        .submit-button:focus-visible,
+        .google-button:focus-visible {
+            outline: 2px solid #FFFFFF;
+            outline-offset: 2px;
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            .login-background,
+            .floating-blob,
+            .login-card {
+                animation: none;
+            }
+
+            .login-background {
+                opacity: 1;
+            }
+
+            .login-card {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    {# Animated Gradient Background #}
+    <div class="login-background"></div>
+
+    {# Floating Blob Shapes #}
+    <div class="floating-blob blob-1"></div>
+    <div class="floating-blob blob-2"></div>
+    <div class="floating-blob blob-3"></div>
+
+    {# Login Card #}
+    <div class="login-card">
+        {# Header #}
+        <div class="login-header">
+            <h1 class="login-title">Welcome Back</h1>
+            <p class="login-subtitle">Sign in to continue to your CRM</p>
+        </div>
+
+        {# Error Messages #}
+        {% if form.errors %}
+            <div class="error-message" role="alert">
+                {% if form.non_field_errors %}
+                    {{ form.non_field_errors }}
+                {% else %}
+                    Please correct the errors below.
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {# Google OAuth Button #}
+        {% url 'google_login' as google_login_url %}
+        {% if google_login_url %}
+        <a href="{{ google_login_url }}" class="google-button" aria-label="Sign in with Google">
+            <svg class="google-logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+        </a>
+        {% else %}
+        {# Google OAuth not configured - hide button or show alternative #}
+        {% endif %}
+
+        {# Divider - Only show if Google OAuth is available #}
+        {% if google_login_url %}
+        <div class="divider">
+            <span class="divider-text">or sign in with email</span>
+        </div>
+        {% endif %}
+
+            {# Email/Password Form #}
+        <form method="POST" action="{% url 'login' %}" novalidate>
+            {% csrf_token %}
+            
+            {# Next URL (if provided) #}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            {# Email Field #}
+            <div class="form-group">
+                <label for="id_username" class="form-label">Email</label>
+                {% if form.username %}
+                    {{ form.username }}
+                {% else %}
+                <input 
+                    type="text" 
+                    name="username" 
+                    id="id_username" 
+                    class="form-input" 
+                    placeholder="you@company.com"
+                    autocomplete="username"
+                    required
+                    aria-required="true"
+                    value="{{ form.username.value|default:'' }}"
+                    aria-describedby="{% if form.username.errors %}username-error{% endif %}"
+                >
+                {% endif %}
+                {% if form.username.errors %}
+                    <div id="username-error" class="error-message" role="alert">
+                        {{ form.username.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Password Field #}
+            <div class="form-group">
+                <label for="id_password" class="form-label">Password</label>
+                {% if form.password %}
+                    {{ form.password }}
+                {% else %}
+                <input 
+                    type="password" 
+                    name="password" 
+                    id="id_password" 
+                    class="form-input" 
+                    placeholder="••••••••"
+                    autocomplete="current-password"
+                    required
+                    aria-required="true"
+                    aria-describedby="{% if form.password.errors %}password-error{% endif %}"
+                >
+                {% endif %}
+                {% if form.password.errors %}
+                    <div id="password-error" class="error-message" role="alert">
+                        {{ form.password.errors.0 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Remember Me & Forgot Password #}
+            <div class="form-options">
+                <div class="remember-me">
+                    <input type="checkbox" name="remember" id="id_remember" value="1">
+                    <label for="id_remember">Remember me</label>
+                </div>
+                <a href="{% url 'password_reset' %}" class="forgot-password">Forgot password?</a>
+            </div>
+
+            {# Submit Button #}
+            <button type="submit" class="submit-button">
+                Sign In
+            </button>
+        </form>
+
+        {# Footer #}
+        <div class="login-footer">
+            <p class="login-footer-text">
+                Don't have an account? 
+                <a href="#" class="login-footer-link">Sign up free</a>
+            </p>
+        </div>
+    </div>
+
+    {# Skip to content link for accessibility #}
+    <a href="#main-content" class="sr-only">Skip to main content</a>
+    <div id="main-content" class="sr-only"></div>
+</body>
+</html>
+

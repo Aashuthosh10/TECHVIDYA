@@ -47,7 +47,7 @@ class TaskAdmin(TasksBaseModelAdmin):
     form = TaskForm
     list_display = (
         'coloured_name', 'next_step', 'coloured_next_step_date',
-        'priority_field', 'stage', 'chat_link', 'responsible_list', 'act',
+        'priority_field', 'ai_priority_score', 'stage', 'chat_link', 'responsible_list', 'act',
         'coloured_due_date', 'created',     # 'lead_time_field',
         'id', 'person', 'content_copy'
     )
@@ -358,6 +358,23 @@ class TaskAdmin(TasksBaseModelAdmin):
         return mark_safe(
             '<div title="{}">{}</div>'.format(_("Lead time"), obj.lead_time)
         )
+
+    @admin.display(description=_('AI Priority'), ordering='ai_priority__priority_score')
+    def ai_priority_score(self, obj):
+        try:
+            priority = obj.ai_priority
+            score = priority.priority_score
+            color = '#ef4444' if score >= 0.7 else '#f59e0b' if score >= 0.4 else '#6b7280'
+            return mark_safe(
+                f'<div style="display: flex; align-items: center; gap: 0.5rem;">'
+                f'<div style="width: 60px; height: 8px; background: var(--body-quiet-color); border-radius: 4px; overflow: hidden;">'
+                f'<div style="width: {score * 100}%; height: 100%; background: {color};"></div>'
+                f'</div>'
+                f'<span>{score:.2f}</span>'
+                f'</div>'
+            )
+        except:
+            return mark_safe('<span style="color: var(--body-quiet-color);">—</span>')
 
     @admin.display(
         description=mark_safe(

@@ -1,0 +1,387 @@
+/* Stunning Login Page - Glassmorphism, Animated Gradient, Floating Blobs */
+
+body.login {
+  background: linear-gradient(-45deg, #1E3A8A, #3B82F6, #60A5FA, #93C5FD);
+  background-size: 400% 400%;
+  animation: gradient 15s ease infinite;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Floating Shapes Background */
+body.login::before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 10%;
+  width: 256px;
+  height: 256px;
+  background: rgba(59, 130, 246, 0.2);
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: float 20s infinite ease-in-out;
+  mix-blend-mode: multiply;
+}
+
+body.login::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  right: 10%;
+  width: 288px;
+  height: 288px;
+  background: rgba(139, 92, 246, 0.2);
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: float 20s infinite ease-in-out 2s;
+  mix-blend-mode: multiply;
+}
+
+/* Additional floating blob */
+.login-floating-blob {
+  position: absolute;
+  bottom: -32px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  background: rgba(236, 72, 153, 0.2);
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: float 20s infinite ease-in-out 4s;
+  mix-blend-mode: multiply;
+}
+
+/* Login Container - Glassmorphism */
+.login #container {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+  padding: 3rem;
+  max-width: 420px;
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  animation: fadeIn 0.8s ease-out;
+}
+
+/* Header Styling */
+.login #header {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 2rem;
+}
+
+.login #branding {
+  text-align: center;
+}
+
+.login #site-name {
+  margin-bottom: 1rem;
+}
+
+.login #site-name a {
+  font-size: 48px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: white;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-family: 'Poppins', sans-serif;
+  animation: fadeIn 0.8s ease-out 0.2s both;
+}
+
+.login #site-name a:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Welcome Text */
+.login-welcome {
+  text-align: center;
+  margin-bottom: 2rem;
+  animation: fadeIn 0.8s ease-out 0.3s both;
+}
+
+.login-welcome h1 {
+  font-size: 48px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: white;
+  margin: 0 0 0.5rem 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.login-welcome p {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+}
+
+/* Google Sign In Button */
+.google-signin-btn {
+  width: 100%;
+  background: white;
+  color: #1a1a1a;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 1.5rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.8s ease-out 0.4s both;
+}
+
+.google-signin-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.google-signin-btn:active {
+  transform: translateY(0);
+}
+
+.google-signin-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Divider */
+.login-divider {
+  position: relative;
+  margin: 1.5rem 0;
+  text-align: center;
+  animation: fadeIn 0.8s ease-out 0.5s both;
+}
+
+.login-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.login-divider span {
+  position: relative;
+  background: transparent;
+  padding: 0 1rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+}
+
+/* Form Styling */
+.login form {
+  margin-top: 2rem;
+  animation: fadeIn 0.8s ease-out 0.6s both;
+}
+
+.login .form-row {
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+
+.login label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 14px;
+}
+
+.login input[type="text"],
+.login input[type="password"],
+.login input[type="email"],
+.login input[type="username"] {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-size: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.login input[type="text"]::placeholder,
+.login input[type="password"]::placeholder,
+.login input[type="email"]::placeholder,
+.login input[type="username"]::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.login input[type="text"]:focus,
+.login input[type="password"]:focus,
+.login input[type="email"]:focus,
+.login input[type="username"]:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Remember Me & Forgot Password */
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  font-size: 14px;
+}
+
+.login-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  margin: 0;
+}
+
+.login-options input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+
+.login-options a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.login-options a:hover {
+  text-decoration: underline;
+}
+
+/* Submit Button */
+.login .submit-row {
+  margin-top: 2rem;
+  padding: 0;
+}
+
+.login .submit-row input {
+  width: 100%;
+  padding: 1rem 1.5rem;
+  font-size: 16px;
+  font-weight: 600;
+  background: white;
+  color: #2563EB;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.login .submit-row input:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.login .submit-row input:active {
+  transform: translateY(0);
+}
+
+/* Error Messages */
+.login .errornote {
+  background: rgba(239, 68, 68, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-left: 4px solid #EF4444;
+  color: white;
+  padding: 1rem;
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Footer */
+.login-footer {
+  text-align: center;
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  animation: fadeIn 0.8s ease-out 0.7s both;
+}
+
+.login-footer a {
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-footer a:hover {
+  text-decoration: underline;
+}
+
+/* Dark Mode Adjustments */
+[data-theme="dark"] body.login {
+  background: linear-gradient(-45deg, #0A0A0A, #1A1A1A, #2A2A2A, #1A1A1A);
+}
+
+[data-theme="dark"] .login #container {
+  background: rgba(26, 26, 26, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .login #container {
+    padding: 2rem 1.5rem;
+    margin: 1rem;
+  }
+
+  .login #site-name a,
+  .login-welcome h1 {
+    font-size: 36px;
+  }
+
+  .login-welcome p {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login #container {
+    padding: 1.5rem 1rem;
+  }
+
+  .login #site-name a,
+  .login-welcome h1 {
+    font-size: 32px;
+  }
+}
+

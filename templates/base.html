@@ -1,0 +1,1019 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" {% if request.user.is_authenticated %}data-theme="light"{% endif %}>
+<head>
+    {# Meta Tags #}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional CRM system for managing customers, deals, and relationships">
+    <meta name="theme-color" content="#2563EB" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)">
+    
+    <title>{% block page_title %}Dashboard{% endblock %} - Django CRM</title>
+    
+    {# Preconnect to Google Fonts for Performance #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    {# Google Fonts - Inter (body) & Poppins (headings) #}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    {# Design System CSS - Load FIRST (CSS variables must be available) #}
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+    
+    {# Modern CRM CSS - Global Design System #}
+    <link rel="stylesheet" href="{% static 'css/modern-crm.css' %}">
+    
+    {# Base CSS - Tailwind + Base Styles - Load AFTER design-system.css #}
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    
+    {# Animations CSS #}
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+    
+    {# Skeletons & Loading CSS #}
+    <link rel="stylesheet" href="{% static 'css/skeletons.css' %}">
+    
+    {# Responsive CSS #}
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    
+    {# Favicon - Multiple Sizes for Different Devices #}
+    <link rel="icon" type="image/x-icon" href="{% static 'common/favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'common/favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'common/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'common/favicon.ico' %}">
+    
+    {# Additional Meta Tags #}
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="author" content="Django CRM">
+    
+    {# Tailwind CSS CDN #}
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    {# Alpine.js for lightweight interactions #}
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    {# Lucide Icons (Modern icon library) #}
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    {# Chart.js for visualizations #}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    {# Modern CRM JavaScript #}
+    <script src="{% static 'js/modern-crm.js' %}"></script>
+    <script>
+        // Fallback: If Lucide fails to load, show text instead
+        window.addEventListener('error', function(e) {
+            if (e.target && e.target.tagName === 'SCRIPT' && e.target.src.includes('lucide')) {
+                console.warn('Lucide icons failed to load, using fallback');
+                // Replace icon elements with text
+                document.querySelectorAll('[data-lucide]').forEach(el => {
+                    const iconName = el.getAttribute('data-lucide');
+                    el.textContent = iconName.charAt(0).toUpperCase();
+                    el.style.display = 'inline-block';
+                });
+            }
+        }, true);
+    </script>
+    
+    <style>
+        /**
+         * ============================================================================
+         * BASE TEMPLATE - Master Layout for Django CRM
+         * ============================================================================
+         * Professional navigation system with sticky header and collapsible sidebar
+         * Inspired by: Linear.app, GitHub, Notion, Vercel
+         * ============================================================================
+         */
+
+        /* ========================================================================
+           GLOBAL STYLES
+           ======================================================================== */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #FFFFFF !important;
+            color: #111827 !important;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        /* Use CSS variables if available, otherwise use fallbacks */
+        body {
+            background-color: var(--color-bg-primary, #FFFFFF);
+            color: var(--color-text-primary, #111827);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Fallback if CSS variables don't load */
+        body:not([data-theme]) {
+            background-color: #FFFFFF;
+            color: #111827;
+        }
+        
+        /* Ensure navbar is always visible */
+        .navbar {
+            background-color: #FFFFFF !important;
+            border-bottom: 1px solid #E5E7EB !important;
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Ensure sidebar is visible */
+        .sidebar-container {
+            display: flex !important;
+            visibility: visible !important;
+        }
+        
+        /* Ensure main content is visible */
+        .main-container {
+            display: flex !important;
+            visibility: visible !important;
+        }
+        
+        .main-content {
+            background-color: #FFFFFF !important;
+            color: #111827 !important;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        
+        /* Fallback for icons if Lucide doesn't load */
+        [data-lucide] {
+            min-width: 20px;
+            min-height: 20px;
+            display: inline-block;
+        }
+        
+        [data-lucide]:empty::before {
+            content: "•";
+            display: inline-block;
+        }
+
+        /* ========================================================================
+           STICKY HEADER/NAVBAR
+           ======================================================================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 64px;
+            background: var(--color-bg-primary);
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-lg, 24px);
+            transition: all var(--transition-base, 0.3s) ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .navbar.scrolled {
+            background: rgba(var(--color-bg-primary-rgb, 255, 255, 255), 0.8);
+            box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+        }
+
+        [data-theme="dark"] .navbar.scrolled {
+            background: rgba(10, 10, 10, 0.8);
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg, 24px);
+            flex: 1;
+            min-width: 0;
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--color-primary-600);
+            text-decoration: none;
+            font-family: 'Poppins', sans-serif;
+            white-space: nowrap;
+        }
+
+        .navbar-logo img {
+            height: 32px;
+            width: auto;
+        }
+
+        .navbar-title {
+            font-size: var(--font-size-h2, 24px);
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .navbar-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            max-width: 400px;
+            margin: 0 var(--spacing-xl, 32px);
+        }
+
+        .search-trigger {
+            width: 100%;
+            height: 40px;
+            padding: 0 var(--spacing-md, 16px);
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg, 12px);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+            cursor: pointer;
+            transition: all var(--transition-fast, 0.2s) ease;
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-small, 14px);
+        }
+
+        .search-trigger:hover {
+            border-color: var(--color-border-hover);
+            background: var(--color-bg-tertiary);
+        }
+
+        .search-trigger kbd {
+            background: var(--color-bg-primary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm, 4px);
+            padding: 2px 6px;
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--color-text-secondary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md, 16px);
+            flex-shrink: 0;
+        }
+
+        .navbar-button {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md, 8px);
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast, 0.2s) ease;
+            position: relative;
+        }
+
+        .navbar-button:hover {
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: var(--color-danger-500);
+            border-radius: 50%;
+            border: 2px solid var(--color-bg-primary);
+        }
+
+        .notification-badge.count {
+            width: 18px;
+            height: 18px;
+            border-radius: var(--radius-full, 9999px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            padding: 0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+            padding: var(--spacing-xs, 4px) var(--spacing-xs, 4px) var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+            border-radius: var(--radius-full, 9999px);
+            cursor: pointer;
+            transition: all var(--transition-fast, 0.2s) ease;
+        }
+
+        .user-profile:hover {
+            background: var(--color-bg-secondary);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--color-primary-600);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: var(--font-size-small, 14px);
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-size: var(--font-size-small, 14px);
+            font-weight: 500;
+            color: var(--color-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 200px;
+            background: var(--color-bg-primary);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg, 12px);
+            box-shadow: var(--shadow-lg, 0 10px 15px rgba(0, 0, 0, 0.1));
+            padding: var(--spacing-xs, 4px);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all var(--transition-fast, 0.2s) ease;
+            z-index: 100;
+        }
+
+        .dropdown-menu.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm, 8px);
+            padding: var(--spacing-sm, 8px) var(--spacing-md, 16px);
+            border-radius: var(--radius-md, 8px);
+            color: var(--color-text-primary);
+            text-decoration: none;
+            font-size: var(--font-size-small, 14px);
+            transition: all var(--transition-fast, 0.2s) ease;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: var(--color-bg-secondary);
+        }
+
+        .dropdown-item.danger {
+            color: var(--color-danger-600);
+        }
+
+        .dropdown-item.danger:hover {
+            background: rgba(var(--color-danger-500-rgb, 239, 68, 68), 0.1);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--color-border);
+            margin: var(--spacing-xs, 4px) 0;
+        }
+
+        /* ========================================================================
+           SIDEBAR
+           ======================================================================== */
+        .sidebar-container {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            bottom: 0;
+            width: 240px;
+            background: var(--color-bg-secondary);
+            border-right: 1px solid var(--color-border);
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--transition-base, 0.3s) ease, width var(--transition-base, 0.3s) ease;
+            z-index: 40;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-container.collapsed {
+            width: 64px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: var(--spacing-md, 16px);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs, 4px);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md, 16px);
+            height: 48px;
+            padding: 0 var(--spacing-md, 16px);
+            border-radius: var(--radius-md, 8px);
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-size: var(--font-size-small, 14px);
+            font-weight: 500;
+            transition: all var(--transition-fast, 0.2s) ease;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .nav-item:hover {
+            background: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(var(--color-primary-600-rgb, 37, 99, 235), 0.1);
+            color: var(--color-primary-600);
+            font-weight: 600;
+        }
+
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: var(--color-primary-600);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .sidebar-container.collapsed .nav-item {
+            justify-content: center;
+            padding: 0;
+        }
+
+        .sidebar-container.collapsed .nav-item span {
+            display: none;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-footer {
+            padding: var(--spacing-md, 16px);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .sidebar-toggle {
+            width: 100%;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            border-radius: var(--radius-md, 8px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm, 8px);
+            transition: all var(--transition-fast, 0.2s) ease;
+            font-size: var(--font-size-small, 14px);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+        }
+
+        .sidebar-container.collapsed .sidebar-toggle {
+            justify-content: center;
+        }
+
+        .sidebar-container.collapsed .sidebar-toggle span {
+            display: none;
+        }
+
+        /* ========================================================================
+           MAIN CONTENT AREA
+           ======================================================================== */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 64px);
+            margin-top: 64px;
+            transition: margin-left var(--transition-base, 0.3s) ease;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: var(--spacing-xl, 32px);
+            background: var(--color-bg-primary, #FFFFFF);
+            min-width: 0;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        /* Ensure content is visible even if CSS variables fail */
+        .main-content:empty::before {
+            content: "Loading...";
+            display: block;
+            padding: 2rem;
+            color: #111827;
+        }
+
+        /* ========================================================================
+           MOBILE MENU
+           ======================================================================== */
+        .mobile-menu-button {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-primary);
+            cursor: pointer;
+            border-radius: var(--radius-md, 8px);
+            transition: all var(--transition-fast, 0.2s) ease;
+        }
+
+        .mobile-menu-button:hover {
+            background: var(--color-bg-secondary);
+        }
+
+        .mobile-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 30;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-base, 0.3s) ease;
+        }
+
+        .mobile-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========================================================================
+           RESPONSIVE DESIGN
+           ======================================================================== */
+        @media (max-width: 1023px) {
+            .navbar-center {
+                max-width: 300px;
+                margin: 0 var(--spacing-md, 16px);
+            }
+
+            .user-info {
+                display: none;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .navbar {
+                padding: 0 var(--spacing-md, 16px);
+            }
+
+            .navbar-center {
+                display: none;
+            }
+
+            .mobile-menu-button {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar-container {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar-container.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                padding: var(--spacing-md, 16px);
+                margin-left: 0 !important;
+            }
+
+            .navbar-title {
+                font-size: var(--font-size-h3, 20px);
+            }
+        }
+
+        /* ========================================================================
+           ACCESSIBILITY
+           ======================================================================== */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        *:focus-visible {
+            outline: 2px solid var(--color-primary-600);
+            outline-offset: 2px;
+            border-radius: var(--radius-sm, 4px);
+        }
+
+        /* ========================================================================
+           DARK MODE SPECIFIC STYLES
+           ======================================================================== */
+        [data-theme="dark"] .navbar.scrolled {
+            background: rgba(10, 10, 10, 0.8);
+        }
+
+        [data-theme="dark"] .dropdown-menu {
+            box-shadow: var(--shadow-xl, 0 20px 25px rgba(0, 0, 0, 0.6));
+        }
+
+        /* ========================================================================
+           ANIMATIONS
+           ======================================================================== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        /* ========================================================================
+           UTILITY CLASSES
+           ======================================================================== */
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            border-radius: var(--radius-md, 8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast, 0.2s) ease;
+        }
+
+        .icon-button:hover {
+            background: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+        }
+
+        /* ========================================================================
+           THEME TOGGLE BUTTON
+           ======================================================================== */
+        .theme-toggle-btn {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--color-surface-elevated);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        .theme-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .theme-icon {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease, opacity 0.2s ease;
+        }
+
+        .theme-icon.hidden {
+            opacity: 0;
+            transform: rotate(180deg);
+            pointer-events: none;
+        }
+
+        /* Smooth icon swap */
+        .sun-icon {
+            opacity: 1;
+            transform: rotate(0deg);
+        }
+
+        [data-theme="dark"] .sun-icon {
+            opacity: 0;
+            transform: rotate(180deg);
+        }
+
+        .moon-icon {
+            opacity: 0;
+            transform: rotate(-180deg);
+        }
+
+        [data-theme="dark"] .moon-icon {
+            opacity: 1;
+            transform: rotate(0deg);
+        }
+    </style>
+
+    {# Page-specific head content #}
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {# Skip to content link for accessibility #}
+    <a href="#main-content" class="sr-only">Skip to main content</a>
+
+    {# STICKY HEADER/NAVBAR #}
+    <header class="navbar" id="navbar">
+        <div class="navbar-left">
+            {# Mobile Menu Button #}
+            <button class="mobile-menu-button" id="mobile-menu-button" aria-label="Toggle menu">
+                <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+                <span class="sr-only">Menu</span>
+            </button>
+
+            {# Logo/Brand #}
+            {% url 'dashboard' as dashboard_url %}
+            <a href="{% if dashboard_url %}{{ dashboard_url }}{% else %}#{% endif %}" class="navbar-logo">
+                <span>CRM</span>
+            </a>
+
+            {# Active Page Title #}
+            <h1 class="navbar-title">{% block navbar_title %}Dashboard{% endblock %}</h1>
+        </div>
+
+        {# Search Bar (Center) #}
+        <div class="navbar-center">
+            <button class="search-trigger" id="search-trigger" aria-label="Search">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>Search...</span>
+                <kbd>⌘K</kbd>
+            </button>
+        </div>
+
+        {# Right Side Actions #}
+        <div class="navbar-right">
+            {# Dark Mode Toggle Button #}
+            <button 
+                id="theme-toggle" 
+                class="navbar-button theme-toggle-btn"
+                aria-label="Toggle dark mode"
+                title="Toggle theme (⌘/Ctrl + D)"
+            >
+                <svg class="theme-icon sun-icon" id="theme-icon-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/>
+                    <line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+                <svg class="theme-icon moon-icon hidden" id="theme-icon-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+
+            {# Notifications #}
+            <button class="navbar-button" id="notifications-button" aria-label="Notifications">
+                <i data-lucide="bell" class="w-5 h-5"></i>
+                <span class="notification-badge hidden" id="notification-badge"></span>
+            </button>
+
+            {# User Profile Dropdown #}
+            <div class="user-profile" id="user-profile" style="position: relative;">
+                <div class="user-avatar" id="user-avatar">
+                    {% if user.first_name and user.last_name %}
+                        {{ user.first_name|first }}{{ user.last_name|first }}
+                    {% elif user.username %}
+                        {{ user.username|first|upper }}
+                    {% else %}
+                        U
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    <span class="user-name">
+                        {% if user.get_full_name %}
+                            {{ user.get_full_name }}
+                        {% elif user.username %}
+                            {{ user.username }}
+                        {% else %}
+                            User
+                        {% endif %}
+                    </span>
+                    <span class="user-role">
+                        {% if user.is_staff %}Admin{% else %}User{% endif %}
+                    </span>
+                </div>
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+
+                {# Dropdown Menu #}
+                <div class="dropdown-menu" id="user-dropdown">
+                    {% url 'profile' as profile_url %}
+                    {% if profile_url %}
+                    <a href="{{ profile_url }}" class="dropdown-item">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <span>Profile</span>
+                    </a>
+                    {% endif %}
+                    {% url 'settings' as settings_url %}
+                    {% if settings_url %}
+                    <a href="{{ settings_url }}" class="dropdown-item">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Settings</span>
+                    </a>
+                    {% endif %}
+                    <div class="dropdown-divider"></div>
+                    {% url 'logout' as logout_url %}
+                    <a href="{% if logout_url %}{{ logout_url }}{% else %}/admin/logout/{% endif %}" class="dropdown-item danger">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# MOBILE OVERLAY #}
+    <div class="mobile-overlay" id="mobile-overlay"></div>
+
+    {# MAIN CONTAINER #}
+    <div class="main-container" id="main-container">
+        {# SIDEBAR #}
+        <aside class="sidebar-container" id="sidebar">
+            <nav class="sidebar-nav">
+                {% url 'dashboard' as dashboard_url %}
+                {% if dashboard_url %}
+                <a href="{{ dashboard_url }}" class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon"><i data-lucide="home" class="w-5 h-5"></i></span>
+                    <span>Dashboard</span>
+                </a>
+                {% endif %}
+                {% url 'customers' as customers_url %}
+                {% if customers_url %}
+                <a href="{{ customers_url }}" class="nav-item {% if 'customer' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="nav-icon"><i data-lucide="users" class="w-5 h-5"></i></span>
+                    <span>Customers</span>
+                </a>
+                {% endif %}
+                {% url 'deals' as deals_url %}
+                {% if deals_url %}
+                <a href="{{ deals_url }}" class="nav-item {% if 'deal' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="nav-icon"><i data-lucide="briefcase" class="w-5 h-5"></i></span>
+                    <span>Deals</span>
+                </a>
+                {% endif %}
+                {% url 'analytics' as analytics_url %}
+                {% if analytics_url %}
+                <a href="{{ analytics_url }}" class="nav-item {% if 'analytics' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="nav-icon"><i data-lucide="bar-chart-2" class="w-5 h-5"></i></span>
+                    <span>Analytics</span>
+                </a>
+                {% endif %}
+                {% url 'settings' as settings_url %}
+                {% if settings_url %}
+                <a href="{{ settings_url }}" class="nav-item {% if 'settings' in request.resolver_match.url_name %}active{% endif %}">
+                    <span class="nav-icon"><i data-lucide="settings" class="w-5 h-5"></i></span>
+                    <span>Settings</span>
+                </a>
+                {% endif %}
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+                    <i data-lucide="chevron-left" id="sidebar-toggle-icon" class="w-5 h-5"></i>
+                    <span>Collapse</span>
+                </button>
+            </div>
+        </aside>
+
+        {# MAIN CONTENT #}
+        <main class="main-content" id="main-content">
+            <noscript>
+                <div style="padding: 2rem; background: #FFFFFF; color: #111827;">
+                    <h1>JavaScript Required</h1>
+                    <p>This page requires JavaScript to function properly. Please enable JavaScript in your browser.</p>
+                </div>
+            </noscript>
+            {% block content %}
+            {# Page-specific content goes here #}
+            {% endblock %}
+        </main>
+    </div>
+
+    {# JavaScript Functionality - External Files #}
+    <script src="{% static 'js/base.js' %}" defer></script>
+    
+    {# Theme Controller - Load early for no-flash theme switching #}
+    <script src="{% static 'js/theme.js' %}" defer></script>
+    
+    {# Animations - Load after DOM #}
+    <script src="{% static 'js/animations.js' %}" defer></script>
+    
+    {# Loading Controller - Load after DOM #}
+    <script src="{% static 'js/loading.js' %}" defer></script>
+    
+    {# Toast Notifications - Load after DOM #}
+    <script src="{% static 'js/toast.js' %}" defer></script>
+    
+    {# Minimal inline script for immediate icon initialization #}
+    <script>
+        // Quick icon initialization fallback (external base.js handles everything else)
+        if (typeof lucide !== 'undefined') {
+            try {
+                lucide.createIcons();
+            } catch (e) {
+                console.warn('Icon initialization failed:', e);
+            }
+        }
+    </script>
+
+    {# Page-specific scripts #}
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
+

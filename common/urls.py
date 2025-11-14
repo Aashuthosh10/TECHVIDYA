@@ -9,8 +9,10 @@ from common.views.select_email_account import select_email_account
 from common.views.select_emails_import import select_emails_import
 from common.views.toggle_default_sorting import toggle_default_sorting
 from common.views.user_transfer import user_transfer
+from common.views.unified_dashboard import unified_dashboard
 
 urlpatterns = [
+    path('', unified_dashboard, name='unified_dashboard'),
     path(
         'select-emails-import/request/',
         staff_member_required(select_emails_import),

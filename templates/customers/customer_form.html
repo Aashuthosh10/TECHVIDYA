@@ -1,0 +1,209 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if customer %}Edit Customer{% else %}Add New Customer{% endif %}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+  <link rel="stylesheet" href="{% static 'common/css/forms.css' %}">
+{% endblock %}
+
+{% block extrahead %}{{ block.super }}
+  <script src="{% static 'common/js/forms.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h1 class="heading-1" style="margin-bottom: var(--spacing-xl);">
+    {% if customer %}Edit Customer{% else %}Add New Customer{% endif %}
+  </h1>
+
+  <form id="customer-form" class="modern-form" method="post" action="{% if customer %}{% url 'admin:crm_customer_change' customer.id %}{% else %}{% url 'admin:crm_customer_add' %}{% endif %}" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% comment %} Company Information Section {% endcomment %}
+    <div class="form-section">
+      {% include "components/forms.html" with component="section-header" title="Company Information" %}
+      
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          {% include "components/forms.html" with component="input" field_id="company_name" field_name="company_name" label="Company Name" field_type="text" required=True value=form.company_name.value|default_if_none:"" errors=form.company_name.errors|first help_text="Enter the full company name" %}
+        </div>
+        
+        <div class="form-group">
+          {% include "components/forms.html" with component="input" field_id="website" field_name="website" label="Website" field_type="url" required=False value=form.website.value|default_if_none:"" errors=form.website.errors|first help_text="Company website URL" %}
+        </div>
+      </div>
+
+      <div class="form-group form-group-full">
+        {% include "components/forms.html" with component="select" field_id="industry" field_name="industry" label="Industry" required=True value=form.industry.value|default_if_none:"" errors=form.industry.errors|first options=industry_choices help_text="Select the industry sector" %}
+      </div>
+    </div>
+
+    {% comment %} Primary Contact Section {% endcomment %}
+    <div class="form-section">
+      {% include "components/forms.html" with component="section-header" title="Primary Contact" %}
+      
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          {% include "components/forms.html" with component="input" field_id="contact_name" field_name="contact_name" label="Contact Name" field_type="text" required=True value=form.contact_name.value|default_if_none:"" errors=form.contact_name.errors|first help_text="Primary contact person's name" %}
+        </div>
+        
+        <div class="form-group">
+          {% include "components/forms.html" with component="input" field_id="email" field_name="email" label="Email" field_type="email" required=True value=form.email.value|default_if_none:"" errors=form.email.errors|first help_text="Contact email address" %}
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          {% include "components/forms.html" with component="input" field_id="phone" field_name="phone" label="Phone" field_type="tel" required=False value=form.phone.value|default_if_none:"" errors=form.phone.errors|first help_text="Contact phone number" %}
+        </div>
+        
+        <div class="form-group">
+          {% include "components/forms.html" with component="input" field_id="job_title" field_name="job_title" label="Job Title" field_type="text" required=False value=form.job_title.value|default_if_none:"" errors=form.job_title.errors|first help_text="Contact's job title" %}
+        </div>
+      </div>
+    </div>
+
+    {% comment %} Additional Details Section {% endcomment %}
+    <div class="form-section">
+      {% include "components/forms.html" with component="section-header" title="Additional Details" %}
+      
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          {% include "components/forms.html" with component="select" field_id="company_size" field_name="company_size" label="Company Size" required=False value=form.company_size.value|default_if_none:"" errors=form.company_size.errors|first options=company_size_choices help_text="Number of employees" %}
+        </div>
+        
+        <div class="form-group">
+          {% include "components/forms.html" with component="select" field_id="revenue_range" field_name="revenue_range" label="Revenue Range" required=False value=form.revenue_range.value|default_if_none:"" errors=form.revenue_range.errors|first options=revenue_range_choices help_text="Annual revenue range" %}
+        </div>
+      </div>
+
+      <div class="form-group form-group-full">
+        {% include "components/forms.html" with component="input" field_id="location" field_name="location" label="Location" field_type="text" required=False value=form.location.value|default_if_none:"" errors=form.location.errors|first help_text="City, State/Province, Country" %}
+      </div>
+
+      <div class="form-group form-group-full">
+        {% include "components/forms.html" with component="textarea" field_id="notes" field_name="notes" label="Notes (optional)" required=False value=form.notes.value|default_if_none:"" errors=form.notes.errors|first maxlength="500" rows="4" help_text="Additional notes about this customer" %}
+      </div>
+    </div>
+
+    {% comment %} Tags Section {% endcomment %}
+    <div class="form-section">
+      <div class="form-group form-group-full">
+        {% include "components/forms.html" with component="tags" field_id="tags" field_name="tags" label="Tags" tags=selected_tags|default:"" %}
+      </div>
+    </div>
+
+    {% comment %} Form Actions {% endcomment %}
+    {% include "components/forms.html" with component="form-actions" submit_text="Save Customer" cancel_text="Cancel" cancel_url="/admin/crm/customer/" %}
+  </form>
+</div>
+
+{% comment %}
+Example Django form context variables that should be passed:
+- form: Django form instance
+- customer: Customer instance (if editing)
+- industry_choices: List of tuples [(value, label), ...]
+- company_size_choices: List of tuples [(value, label), ...]
+- revenue_range_choices: List of tuples [(value, label), ...]
+- selected_tags: List of tag strings
+
+Example view:
+```python
+def customer_form_view(request, customer_id=None):
+    customer = None
+    if customer_id:
+        customer = get_object_or_404(Customer, id=customer_id)
+    
+    if request.method == 'POST':
+        form = CustomerForm(request.POST, request.FILES, instance=customer)
+        if form.is_valid():
+            customer = form.save()
+            return redirect('admin:crm_customer_change', customer.id)
+    else:
+        form = CustomerForm(instance=customer)
+    
+    context = {
+        'form': form,
+        'customer': customer,
+        'industry_choices': [
+            ('tech', 'Technology'),
+            ('finance', 'Finance'),
+            ('healthcare', 'Healthcare'),
+            # ... more choices
+        ],
+        'company_size_choices': [
+            ('1-10', '1-10 employees'),
+            ('11-50', '11-50 employees'),
+            ('51-200', '51-200 employees'),
+            # ... more choices
+        ],
+        'revenue_range_choices': [
+            ('0-100k', '$0 - $100K'),
+            ('100k-1m', '$100K - $1M'),
+            ('1m-10m', '$1M - $10M'),
+            # ... more choices
+        ],
+        'selected_tags': customer.tags.all().values_list('name', flat=True) if customer else [],
+    }
+    return render(request, 'customers/customer_form.html', context)
+```
+{% endcomment %}
+
+<script>
+// Initialize form-specific functionality
+document.addEventListener('DOMContentLoaded', function() {
+  // Tag management
+  const tagsContainer = document.getElementById('tags-tags');
+  const tagsInput = document.getElementById('tags');
+  const addTagButton = document.getElementById('tags-add');
+  
+  if (tagsContainer && addTagButton) {
+    // Add tag functionality
+    addTagButton.addEventListener('click', function() {
+      const tagName = prompt('Enter tag name:');
+      if (tagName && tagName.trim()) {
+        addTag(tagName.trim());
+      }
+    });
+
+    // Remove tag functionality
+    tagsContainer.addEventListener('click', function(e) {
+      if (e.target.classList.contains('form-tag-remove')) {
+        e.target.closest('.form-tag').remove();
+        updateTagsInput();
+      }
+    });
+
+    function addTag(tagName) {
+      const existingTags = Array.from(tagsContainer.querySelectorAll('.form-tag'))
+        .map(tag => tag.textContent.replace('×', '').trim());
+      
+      if (existingTags.includes(tagName)) {
+        alert('Tag already exists');
+        return;
+      }
+
+      const tagElement = document.createElement('span');
+      tagElement.className = 'form-tag';
+      tagElement.innerHTML = `
+        ${tagName}
+        <button type="button" class="form-tag-remove" aria-label="Remove ${tagName}">×</button>
+      `;
+      
+      tagsContainer.insertBefore(tagElement, addTagButton);
+      updateTagsInput();
+    }
+
+    function updateTagsInput() {
+      const tags = Array.from(tagsContainer.querySelectorAll('.form-tag'))
+        .map(tag => tag.textContent.replace('×', '').trim())
+        .filter(tag => tag);
+      tagsInput.value = tags.join(',');
+    }
+  }
+});
+</script>
+
+{% endblock %}
+

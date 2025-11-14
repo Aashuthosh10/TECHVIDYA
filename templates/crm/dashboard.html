@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% load static %}
+{% load i18n %}
+
+{% block page_title %}Dashboard - CRM{% endblock %}
+{% block navbar_title %}Dashboard{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/modern-crm.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.stat-card {
+    min-height: 160px;
+    border-radius: 16px;
+    padding: 24px;
+    color: white;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    opacity: 0.9;
+}
+
+.stat-card-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.stat-card-label {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+.stat-card-trend {
+    margin-top: 8px;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pipeline-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.activity-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #E5E7EB;
+    transition: background 0.2s;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-item:hover {
+    background: #F9FAFB;
+    border-radius: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-8">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-2">Dashboard</h1>
+        <p class="text-gray-600 dark:text-gray-400">Overview of your CRM performance</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Revenue Card -->
+        <div class="stat-card" style="background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);">
+            <div class="stat-card-icon">💰</div>
+            <div class="stat-card-value">${{ stats.revenue.value|floatformat:0|default:"0" }}</div>
+            <div class="stat-card-label">Revenue (This Month)</div>
+            <div class="stat-card-trend">
+                {% if stats.revenue.trend == 'up' %}
+                    <span>↑</span>
+                    <span>+{{ stats.revenue.change|floatformat:1 }}%</span>
+                {% elif stats.revenue.trend == 'down' %}
+                    <span>↓</span>
+                    <span>{{ stats.revenue.change|floatformat:1 }}%</span>
+                {% else %}
+                    <span>→</span>
+                    <span>No change</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Active Deals Card -->
+        <div class="stat-card" style="background: linear-gradient(135deg, #10B981 0%, #34D399 100%);">
+            <div class="stat-card-icon">💼</div>
+            <div class="stat-card-value">{{ stats.active_deals.value|default:"0" }}</div>
+            <div class="stat-card-label">Active Deals</div>
+            <div class="stat-card-trend">
+                {% if stats.active_deals.trend == 'up' %}
+                    <span>↑</span>
+                    <span>+{{ stats.active_deals.change }}</span>
+                {% elif stats.active_deals.trend == 'down' %}
+                    <span>↓</span>
+                    <span>{{ stats.active_deals.change }}</span>
+                {% else %}
+                    <span>→</span>
+                    <span>No change</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Customers Card -->
+        <div class="stat-card" style="background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);">
+            <div class="stat-card-icon">👥</div>
+            <div class="stat-card-value">{{ stats.customers.value|default:"0" }}</div>
+            <div class="stat-card-label">Total Customers</div>
+            <div class="stat-card-trend">
+                {% if stats.customers.trend == 'up' %}
+                    <span>↑</span>
+                    <span>+{{ stats.customers.change }}</span>
+                {% elif stats.customers.trend == 'down' %}
+                    <span>↓</span>
+                    <span>{{ stats.customers.change }}</span>
+                {% else %}
+                    <span>→</span>
+                    <span>No change</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Conversion Rate Card -->
+        <div class="stat-card" style="background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);">
+            <div class="stat-card-icon">📊</div>
+            <div class="stat-card-value">{{ stats.conversion_rate.value|default:"0" }}%</div>
+            <div class="stat-card-label">Conversion Rate</div>
+            <div class="stat-card-trend">
+                {% if stats.conversion_rate.trend == 'up' %}
+                    <span>↑</span>
+                    <span>+{{ stats.conversion_rate.change|floatformat:1 }}%</span>
+                {% elif stats.conversion_rate.trend == 'down' %}
+                    <span>↓</span>
+                    <span>{{ stats.conversion_rate.change|floatformat:1 }}%</span>
+                {% else %}
+                    <span>→</span>
+                    <span>No change</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Pipeline -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Revenue Trend Chart -->
+        <div class="lg:col-span-2 pipeline-card">
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Revenue Trend (Last 30 Days)</h2>
+            <canvas id="revenueChart" height="100"></canvas>
+        </div>
+
+        <!-- Pipeline Summary -->
+        <div class="pipeline-card">
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Pipeline Summary</h2>
+            <div class="space-y-3">
+                {% for stage in pipeline %}
+                <div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div>
+                        <div class="font-semibold text-gray-900 dark:text-white">{{ stage.stage_display }}</div>
+                        <div class="text-sm text-gray-600 dark:text-gray-400">{{ stage.count }} deals</div>
+                    </div>
+                    <div class="text-lg font-bold text-blue-600">${{ stage.value|floatformat:0|default:"0" }}</div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 dark:text-gray-400">No pipeline data available</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity and Hot Leads -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Recent Activity -->
+        <div class="lg:col-span-2 pipeline-card">
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Recent Activity</h2>
+            <div class="space-y-0">
+                {% for activity in recent_activity %}
+                <div class="activity-item">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 dark:text-blue-400">📝</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="font-medium text-gray-900 dark:text-white">
+                                {{ activity.user.get_full_name|default:activity.user.username }}
+                            </div>
+                            <div class="text-sm text-gray-600 dark:text-gray-400">
+                                {% if activity.customer %}
+                                    Updated customer: {{ activity.customer }}
+                                {% elif activity.company %}
+                                    Updated company: {{ activity.company }}
+                                {% elif activity.deal %}
+                                    Updated deal: {{ activity.deal }}
+                                {% else %}
+                                    Activity
+                                {% endif %}
+                            </div>
+                            <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                                {{ activity.date|timesince }} ago
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 dark:text-gray-400 py-4">No recent activity</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Hot Leads -->
+        <div class="pipeline-card">
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">🔥 Hot Leads</h2>
+            <div class="space-y-3">
+                {% for contact in hot_leads %}
+                <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div class="font-semibold text-gray-900 dark:text-white">
+                        {{ contact.get_full_name|default:contact }}
+                    </div>
+                    {% if contact.company %}
+                    <div class="text-sm text-gray-600 dark:text-gray-400">{{ contact.company }}</div>
+                    {% endif %}
+                    {% if contact.total_value %}
+                    <div class="text-sm font-medium text-green-600 mt-1">
+                        ${{ contact.total_value|floatformat:0 }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-gray-500 dark:text-gray-400">No hot leads available</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Revenue Trend Chart
+const revenueCtx = document.getElementById('revenueChart');
+if (revenueCtx && {{ revenue_trend.labels|safe }}) {
+    const labels = {{ revenue_trend.labels|safe }};
+    const values = {{ revenue_trend.values|safe }};
+    
+    new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Revenue',
+                data: values,
+                borderColor: '#3B82F6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
+

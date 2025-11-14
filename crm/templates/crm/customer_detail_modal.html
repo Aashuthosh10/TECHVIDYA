@@ -1,0 +1,449 @@
+{% load i18n static %}
+{% load admin_urls %}
+
+<!-- Customer Detail Modal -->
+<div id="customer-detail-modal" class="customer-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-description" style="display: none;">
+  <!-- Backdrop -->
+  <div class="customer-modal-backdrop" id="customer-modal-backdrop"></div>
+  
+  <!-- Modal Panel -->
+  <div class="customer-modal-panel" id="customer-modal-panel">
+    <!-- Modal Header (Sticky) -->
+    <div class="customer-modal-header" id="customer-modal-header">
+      <div class="customer-modal-header-content">
+        <!-- Avatar -->
+        <div class="customer-modal-avatar">
+          <div class="customer-avatar-circle" id="customer-avatar">
+            <span class="customer-avatar-initials" id="customer-avatar-initials">TC</span>
+          </div>
+        </div>
+        
+        <!-- Company Info -->
+        <div class="customer-modal-info">
+          <h2 class="customer-modal-title" id="modal-title">
+            <span id="customer-company-name">TechCorp Inc.</span>
+          </h2>
+          <div class="customer-modal-meta">
+            <span class="customer-industry-badge" id="customer-industry-badge">Technology</span>
+            <a href="#" class="customer-website-link" id="customer-website-link" target="_blank" rel="noopener">
+              <i class="material-icons" style="font-size: 16px; vertical-align: middle;">link</i>
+              <span id="customer-website-text">techcorp.com</span>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Close Button -->
+        <button class="customer-modal-close" id="customer-modal-close" aria-label="{% translate 'Close modal' %}">
+          <i class="material-icons">close</i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Tabs Navigation -->
+    <div class="customer-modal-tabs" id="customer-modal-tabs">
+      <button class="customer-tab active" data-tab="overview" id="tab-overview" aria-selected="true">
+        <span>{% translate 'Overview' %}</span>
+      </button>
+      <button class="customer-tab" data-tab="deals" id="tab-deals" aria-selected="false">
+        <span>{% translate 'Deals' %}</span>
+        <span class="customer-tab-badge" id="deals-badge">3</span>
+      </button>
+      <button class="customer-tab" data-tab="activity" id="tab-activity" aria-selected="false">
+        <span>{% translate 'Activity' %}</span>
+        <span class="customer-tab-badge" id="activity-badge">12</span>
+      </button>
+      <button class="customer-tab" data-tab="notes" id="tab-notes" aria-selected="false">
+        <span>{% translate 'Notes' %}</span>
+      </button>
+      <div class="customer-tab-indicator" id="customer-tab-indicator"></div>
+    </div>
+    
+    <!-- Tab Content Container -->
+    <div class="customer-modal-content" id="customer-modal-content">
+      <div id="modal-description" class="sr-only">{% translate 'Customer detail information with tabs for overview, deals, activity, and notes' %}</div>
+      
+      <!-- Overview Tab -->
+      <div class="customer-tab-content active" id="tab-content-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="customer-overview-grid">
+          <!-- Left Column: Primary Details -->
+          <div class="customer-overview-left">
+            <!-- Contact Information Card -->
+            <div class="customer-info-card">
+              <h3 class="customer-card-title">{% translate 'Primary Contact' %}</h3>
+              <div class="customer-contact-info">
+                <div class="customer-contact-name" id="customer-contact-name">John Smith</div>
+                <div class="customer-contact-role" id="customer-contact-role">CEO & Founder</div>
+                
+                <div class="customer-contact-item">
+                  <i class="material-icons customer-contact-icon">email</i>
+                  <span class="customer-contact-value" id="customer-contact-email">john@techcorp.com</span>
+                  <button class="customer-copy-btn" data-copy="customer-contact-email" aria-label="{% translate 'Copy email' %}">
+                    <i class="material-icons">content_copy</i>
+                  </button>
+                </div>
+                
+                <div class="customer-contact-item">
+                  <i class="material-icons customer-contact-icon">phone</i>
+                  <a href="tel:+15550123" class="customer-contact-value" id="customer-contact-phone">+1-555-0123</a>
+                  <button class="customer-copy-btn" data-copy="customer-contact-phone" aria-label="{% translate 'Copy phone' %}">
+                    <i class="material-icons">content_copy</i>
+                  </button>
+                </div>
+                
+                <div class="customer-contact-item">
+                  <i class="material-icons customer-contact-icon">business</i>
+                  <a href="#" class="customer-contact-value" id="customer-contact-linkedin" target="_blank" rel="noopener">LinkedIn Profile</a>
+                </div>
+                
+                <div class="customer-contact-item">
+                  <i class="material-icons customer-contact-icon">location_on</i>
+                  <span class="customer-contact-value" id="customer-contact-location">San Francisco, CA, USA</span>
+                </div>
+                
+                <div class="customer-contact-item">
+                  <i class="material-icons customer-contact-icon">schedule</i>
+                  <span class="customer-contact-value" id="customer-contact-timezone">PST (UTC-8)</span>
+                  <span class="customer-time-display" id="customer-current-time"></span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Company Details Card -->
+            <div class="customer-info-card">
+              <h3 class="customer-card-title">{% translate 'Company Details' %}</h3>
+              <div class="customer-details-grid">
+                <div class="customer-detail-item">
+                  <span class="customer-detail-label">{% translate 'Founded' %}:</span>
+                  <span class="customer-detail-value" id="customer-founded">2018</span>
+                </div>
+                <div class="customer-detail-item">
+                  <span class="customer-detail-label">{% translate 'Size' %}:</span>
+                  <span class="customer-detail-value" id="customer-size">50-100 employees</span>
+                </div>
+                <div class="customer-detail-item">
+                  <span class="customer-detail-label">{% translate 'Revenue' %}:</span>
+                  <span class="customer-detail-value" id="customer-revenue">$5M - $10M ARR</span>
+                </div>
+                <div class="customer-detail-item">
+                  <span class="customer-detail-label">{% translate 'Industry' %}:</span>
+                  <span class="customer-detail-value" id="customer-industry">SaaS, B2B</span>
+                </div>
+              </div>
+              <div class="customer-tags" id="customer-tags">
+                <span class="customer-tag customer-tag-enterprise">Enterprise</span>
+                <span class="customer-tag customer-tag-tech">Tech</span>
+                <span class="customer-tag customer-tag-hot">Hot Lead</span>
+              </div>
+            </div>
+            
+            <!-- Deal Information Card -->
+            <div class="customer-info-card">
+              <h3 class="customer-card-title">{% translate 'Deal Information' %}</h3>
+              <div class="customer-deal-info">
+                <div class="customer-deal-value" id="customer-deal-value">$125,000</div>
+                <div class="customer-deal-stage">
+                  <span class="customer-deal-stage-label">{% translate 'Stage' %}:</span>
+                  <span class="customer-deal-stage-name" id="customer-deal-stage-name">Proposal Sent</span>
+                </div>
+                <div class="customer-deal-progress">
+                  <div class="customer-progress-bar">
+                    <div class="customer-progress-fill" id="customer-deal-progress" style="width: 65%"></div>
+                  </div>
+                </div>
+                <div class="customer-deal-meta">
+                  <div class="customer-deal-meta-item">
+                    <span class="customer-deal-meta-label">{% translate 'Probability' %}:</span>
+                    <span class="customer-probability-badge customer-probability-medium" id="customer-deal-probability">65%</span>
+                  </div>
+                  <div class="customer-deal-meta-item">
+                    <span class="customer-deal-meta-label">{% translate 'Expected Close' %}:</span>
+                    <span class="customer-deal-meta-value" id="customer-deal-close-date">Dec 15, 2025</span>
+                  </div>
+                </div>
+                <div class="customer-deal-owner">
+                  <div class="customer-owner-avatar">
+                    <span class="customer-owner-initials">SJ</span>
+                  </div>
+                  <span class="customer-owner-name" id="customer-deal-owner">Sarah Johnson</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right Column: Engagement -->
+          <div class="customer-overview-right">
+            <!-- Lead Score Card -->
+            <div class="customer-info-card">
+              <h3 class="customer-card-title">{% translate 'Lead Score' %}</h3>
+              <div class="customer-lead-score">
+                <div class="customer-score-circle">
+                  <svg class="customer-score-svg" viewBox="0 0 120 120">
+                    <circle class="customer-score-bg" cx="60" cy="60" r="54"></circle>
+                    <circle class="customer-score-progress customer-score-hot" cx="60" cy="60" r="54" id="customer-score-circle" stroke-dasharray="339.292" stroke-dashoffset="16.965"></circle>
+                  </svg>
+                  <div class="customer-score-value">
+                    <span class="customer-score-number" id="customer-score-number">95</span>
+                    <span class="customer-score-max">/100</span>
+                  </div>
+                </div>
+                <div class="customer-score-label" id="customer-score-label">Hot Lead</div>
+                <div class="customer-score-breakdown">
+                  <div class="customer-score-item">
+                    <span class="customer-score-item-label">{% translate 'Email engagement' %}:</span>
+                    <span class="customer-score-item-value">98%</span>
+                    <div class="customer-stars">⭐⭐⭐⭐⭐</div>
+                  </div>
+                  <div class="customer-score-item">
+                    <span class="customer-score-item-label">{% translate 'Meeting attendance' %}:</span>
+                    <span class="customer-score-item-value">100%</span>
+                    <div class="customer-stars">⭐⭐⭐⭐⭐</div>
+                  </div>
+                  <div class="customer-score-item">
+                    <span class="customer-score-item-label">{% translate 'Response time' %}:</span>
+                    <span class="customer-score-item-value">90%</span>
+                    <div class="customer-stars">⭐⭐⭐⭐</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Last Contact Card -->
+            <div class="customer-info-card">
+              <h3 class="customer-card-title">{% translate 'Last Contact' %}</h3>
+              <div class="customer-last-contact">
+                <div class="customer-last-contact-time" id="customer-last-contact-time">2 days ago</div>
+                <div class="customer-last-contact-method">
+                  <i class="material-icons">email</i>
+                  <span id="customer-last-contact-method">Email</span>
+                </div>
+                <div class="customer-last-contact-subject" id="customer-last-contact-subject">Proposal for Q4 Implementation</div>
+                <div class="customer-last-contact-snippet" id="customer-last-contact-snippet">Thanks for sending over the proposal. We're reviewing it with our team...</div>
+                <button class="customer-view-full-btn" id="customer-view-full-btn">{% translate 'View Full' %}</button>
+              </div>
+            </div>
+            
+            <!-- Next Steps Card -->
+            <div class="customer-info-card">
+              <h3 class="customer-card-title">{% translate 'Next Steps' %}</h3>
+              <div class="customer-next-steps">
+                <label class="customer-task-item customer-task-high">
+                  <input type="checkbox" class="customer-task-checkbox">
+                  <span class="customer-task-text">Follow up on proposal</span>
+                </label>
+                <label class="customer-task-item">
+                  <input type="checkbox" class="customer-task-checkbox">
+                  <span class="customer-task-text">Schedule demo with team</span>
+                </label>
+                <label class="customer-task-item">
+                  <input type="checkbox" class="customer-task-checkbox">
+                  <span class="customer-task-text">Send case studies</span>
+                </label>
+                <button class="customer-add-task-btn" id="customer-add-task-btn">
+                  <i class="material-icons">add</i>
+                  <span>{% translate 'Add task' %}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Deals Tab -->
+      <div class="customer-tab-content" id="tab-content-deals" role="tabpanel" aria-labelledby="tab-deals" style="display: none;">
+        <div class="customer-deals-container" id="customer-deals-container">
+          <!-- Deals will be loaded here -->
+          <div class="customer-deal-card">
+            <div class="customer-deal-card-header">
+              <h4 class="customer-deal-card-name" id="deal-1-name">Q4 Enterprise License</h4>
+              <div class="customer-deal-card-value" id="deal-1-value">$125,000</div>
+            </div>
+            <div class="customer-deal-card-body">
+              <div class="customer-deal-card-stage">
+                <span class="customer-deal-card-stage-label">{% translate 'Stage' %}:</span>
+                <span class="customer-deal-card-stage-name" id="deal-1-stage">Proposal</span>
+              </div>
+              <div class="customer-deal-pipeline">
+                <div class="customer-pipeline-stages">
+                  <div class="customer-pipeline-stage customer-pipeline-stage-active">1</div>
+                  <div class="customer-pipeline-stage customer-pipeline-stage-active">2</div>
+                  <div class="customer-pipeline-stage customer-pipeline-stage-active">3</div>
+                  <div class="customer-pipeline-stage customer-pipeline-stage-active">4</div>
+                  <div class="customer-pipeline-stage customer-pipeline-stage-active">5</div>
+                  <div class="customer-pipeline-stage customer-pipeline-stage-active">6</div>
+                  <div class="customer-pipeline-stage customer-pipeline-stage-current">7</div>
+                </div>
+              </div>
+              <div class="customer-deal-card-meta">
+                <div class="customer-deal-card-meta-item">
+                  <span class="customer-deal-card-meta-label">{% translate 'Created' %}:</span>
+                  <span class="customer-deal-card-meta-value" id="deal-1-created">Oct 15, 2025</span>
+                </div>
+                <div class="customer-deal-card-meta-item">
+                  <span class="customer-deal-card-meta-label">{% translate 'Expected Close' %}:</span>
+                  <span class="customer-deal-card-meta-value" id="deal-1-close">Dec 15, 2025</span>
+                </div>
+                <div class="customer-deal-card-meta-item">
+                  <span class="customer-deal-card-meta-label">{% translate 'Probability' %}:</span>
+                  <span class="customer-probability-badge customer-probability-medium" id="deal-1-probability">65%</span>
+                </div>
+              </div>
+              <div class="customer-deal-card-owner">
+                <div class="customer-owner-avatar customer-owner-avatar-sm">
+                  <span class="customer-owner-initials">SJ</span>
+                </div>
+                <span class="customer-owner-name" id="deal-1-owner">Sarah Johnson</span>
+              </div>
+            </div>
+            <div class="customer-deal-card-actions">
+              <button class="customer-deal-action-btn" data-action="view" data-deal-id="1">{% translate 'View' %}</button>
+              <button class="customer-deal-action-btn" data-action="edit" data-deal-id="1">{% translate 'Edit' %}</button>
+              <button class="customer-deal-action-btn" data-action="move" data-deal-id="1">{% translate 'Move to next stage' %}</button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Empty State (hidden by default) -->
+        <div class="customer-empty-state" id="customer-deals-empty" style="display: none;">
+          <i class="material-icons customer-empty-icon">handshake</i>
+          <p class="customer-empty-text">{% translate 'No deals yet' %}</p>
+          <button class="customer-empty-action-btn" id="customer-create-deal-btn">{% translate 'Create Deal' %}</button>
+        </div>
+      </div>
+      
+      <!-- Activity Tab -->
+      <div class="customer-tab-content" id="tab-content-activity" role="tabpanel" aria-labelledby="tab-activity" style="display: none;">
+        <!-- Activity Filters -->
+        <div class="customer-activity-filters">
+          <button class="customer-filter-btn active" data-filter="all">{% translate 'All' %}</button>
+          <button class="customer-filter-btn" data-filter="email">{% translate 'Emails' %}</button>
+          <button class="customer-filter-btn" data-filter="call">{% translate 'Calls' %}</button>
+          <button class="customer-filter-btn" data-filter="meeting">{% translate 'Meetings' %}</button>
+          <button class="customer-filter-btn" data-filter="note">{% translate 'Notes' %}</button>
+        </div>
+        
+        <!-- Activity Timeline -->
+        <div class="customer-activity-timeline" id="customer-activity-timeline">
+          <div class="customer-activity-item" data-type="email">
+            <div class="customer-activity-icon customer-activity-icon-email">
+              <i class="material-icons">email</i>
+            </div>
+            <div class="customer-activity-content">
+              <div class="customer-activity-header">
+                <span class="customer-activity-time" id="activity-1-time">2 days ago - Nov 12, 3:45 PM</span>
+              </div>
+              <div class="customer-activity-title" id="activity-1-title">Proposal Sent</div>
+              <div class="customer-activity-description" id="activity-1-description">Sent Q4 implementation proposal to john@techcorp.com</div>
+              <div class="customer-activity-user" id="activity-1-user">by Sarah Johnson</div>
+            </div>
+          </div>
+          
+          <div class="customer-activity-item" data-type="call">
+            <div class="customer-activity-icon customer-activity-icon-call">
+              <i class="material-icons">phone</i>
+            </div>
+            <div class="customer-activity-content">
+              <div class="customer-activity-header">
+                <span class="customer-activity-time" id="activity-2-time">5 days ago - Nov 9, 2:30 PM</span>
+              </div>
+              <div class="customer-activity-title" id="activity-2-title">Call Made</div>
+              <div class="customer-activity-description" id="activity-2-description">Discussed implementation timeline and requirements</div>
+              <div class="customer-activity-user" id="activity-2-user">by Sarah Johnson</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Load More Button -->
+        <div class="customer-activity-load-more">
+          <button class="customer-load-more-btn" id="customer-load-more-activity">{% translate 'Load more activity' %}</button>
+        </div>
+      </div>
+      
+      <!-- Notes Tab -->
+      <div class="customer-tab-content" id="tab-content-notes" role="tabpanel" aria-labelledby="tab-notes" style="display: none;">
+        <div class="customer-notes-header">
+          <h3 class="customer-notes-title">{% translate 'Customer Notes' %}</h3>
+          <button class="customer-add-note-btn" id="customer-add-note-btn">
+            <i class="material-icons">add</i>
+            <span>{% translate 'Add Note' %}</span>
+          </button>
+        </div>
+        
+        <!-- Notes List -->
+        <div class="customer-notes-list" id="customer-notes-list">
+          <div class="customer-note-item">
+            <div class="customer-note-header">
+              <div class="customer-note-author">
+                <div class="customer-owner-avatar customer-owner-avatar-sm">
+                  <span class="customer-owner-initials">SJ</span>
+                </div>
+                <div class="customer-note-author-info">
+                  <span class="customer-note-author-name" id="note-1-author">Sarah Johnson</span>
+                  <span class="customer-note-timestamp" id="note-1-time">Nov 10, 2025 at 2:30 PM</span>
+                </div>
+              </div>
+              <div class="customer-note-actions">
+                <button class="customer-note-action-btn" data-action="edit" data-note-id="1" aria-label="{% translate 'Edit note' %}">
+                  <i class="material-icons">edit</i>
+                </button>
+                <button class="customer-note-action-btn" data-action="delete" data-note-id="1" aria-label="{% translate 'Delete note' %}">
+                  <i class="material-icons">delete</i>
+                </button>
+              </div>
+            </div>
+            <div class="customer-note-content" id="note-1-content">
+              <p>Customer expressed strong interest in our enterprise solution. Follow up scheduled for next week.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Add Note Form (hidden by default) -->
+        <div class="customer-note-form-container" id="customer-note-form-container" style="display: none;">
+          <div class="customer-note-form">
+            <div class="customer-note-toolbar" id="customer-note-toolbar">
+              <button class="customer-note-toolbar-btn" data-command="bold" aria-label="{% translate 'Bold' %}" title="{% translate 'Bold' %}">
+                <i class="material-icons">format_bold</i>
+              </button>
+              <button class="customer-note-toolbar-btn" data-command="italic" aria-label="{% translate 'Italic' %}" title="{% translate 'Italic' %}">
+                <i class="material-icons">format_italic</i>
+              </button>
+              <button class="customer-note-toolbar-btn" data-command="insertUnorderedList" aria-label="{% translate 'Bullet list' %}" title="{% translate 'Bullet list' %}">
+                <i class="material-icons">format_list_bulleted</i>
+              </button>
+              <button class="customer-note-toolbar-btn" data-command="createLink" aria-label="{% translate 'Insert link' %}" title="{% translate 'Insert link' %}">
+                <i class="material-icons">link</i>
+              </button>
+            </div>
+            <textarea class="customer-note-textarea" id="customer-note-textarea" placeholder="{% translate 'Write a note...' %}" rows="6"></textarea>
+            <div class="customer-note-form-actions">
+              <button class="customer-note-cancel-btn" id="customer-note-cancel-btn">{% translate 'Cancel' %}</button>
+              <button class="customer-note-save-btn" id="customer-note-save-btn">{% translate 'Save Note' %}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Modal Footer (Sticky) -->
+    <div class="customer-modal-footer" id="customer-modal-footer">
+      <div class="customer-modal-footer-content">
+        <button class="customer-footer-btn customer-footer-btn-danger" id="customer-delete-btn">
+          <i class="material-icons">delete</i>
+          <span>{% translate 'Delete Customer' %}</span>
+        </button>
+        <div class="customer-footer-actions">
+          <button class="customer-footer-btn customer-footer-btn-secondary" id="customer-edit-btn">
+            <i class="material-icons">edit</i>
+            <span>{% translate 'Edit Customer' %}</span>
+          </button>
+          <button class="customer-footer-btn customer-footer-btn-primary" id="customer-close-footer-btn">
+            {% translate 'Close' %}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden data attributes for Django integration -->
+<div id="customer-modal-data" style="display: none;" data-customer-id="" data-csrf-token="{% csrf_token %}"></div>
+

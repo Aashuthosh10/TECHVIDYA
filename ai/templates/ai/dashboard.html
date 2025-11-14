@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block page_title %}AI Dashboard{% endblock %}
+{% block navbar_title %}AI Dashboard{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'common/css/components.css' %}">
+<link rel="stylesheet" href="{% static 'common/css/animations.css' %}">
+<style>
+.dashboard-hero {
+    margin-bottom: var(--spacing-2xl);
+    padding: var(--spacing-xl) 0;
+}
+
+.dashboard-greeting {
+    font-size: var(--font-heading-1);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.dashboard-subtitle {
+    font-size: var(--font-body-large);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.dashboard-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-2xl);
+}
+
+.dashboard-section {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.dashboard-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-lg);
+}
+
+.dashboard-section-title {
+    font-size: var(--font-heading-2);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.pipeline-visualization {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+    margin-bottom: var(--spacing-xl);
+}
+
+.pipeline-stages {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+    min-height: 200px;
+}
+
+.pipeline-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.pipeline-bar {
+    width: 100%;
+    background: linear-gradient(180deg, var(--color-primary), var(--color-primary-light));
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    min-height: 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: var(--spacing-sm);
+    color: white;
+    font-weight: 600;
+    transition: transform 0.3s ease;
+}
+
+.pipeline-bar:hover {
+    transform: scaleY(1.05);
+}
+
+.pipeline-label {
+    font-size: var(--font-small);
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.recent-activity {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.2s ease;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-item:hover {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-md);
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.activity-description {
+    font-size: var(--font-small);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.activity-time {
+    font-size: var(--font-small);
+    color: var(--text-tertiary);
+    margin-top: var(--spacing-xs);
+}
+
+.hot-leads-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.hot-lead-card {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--color-danger);
+    transition: all 0.3s ease;
+}
+
+.hot-lead-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+.hot-lead-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-md);
+}
+
+.hot-lead-name {
+    font-size: var(--font-body-large);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.hot-lead-score {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: var(--color-danger);
+    color: white;
+    border-radius: var(--radius-full);
+    font-size: var(--font-small);
+    font-weight: 600;
+}
+
+.hot-lead-meta {
+    font-size: var(--font-small);
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-md);
+}
+
+.hot-lead-actions {
+    display: flex;
+    gap: var(--spacing-sm);
+}
+
+@media (max-width: 768px) {
+    .dashboard-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .pipeline-stages {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .pipeline-bar {
+        height: 60px;
+    }
+    
+    .hot-leads-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="ai-dashboard page-transition">
+    <!-- Dashboard Hero Section -->
+    <div class="dashboard-hero">
+        <div class="dashboard-greeting">
+            Good {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %} 👋
+        </div>
+        <p class="dashboard-subtitle">Here's what's happening with your sales today</p>
+    </div>
+
+    <!-- Stat Cards Grid -->
+    <div class="dashboard-stats-grid stagger-children">
+        {% include "components/stat-card.html" with label="Revenue" value=245892 suffix="$" trend="up" change="12.5" description="Total revenue this month" %}
+        {% include "components/stat-card.html" with label="Active Deals" value=23 trend="up" change="8" description="Deals in pipeline" %}
+        {% include "components/stat-card.html" with label="Total Customers" value=1247 trend="neutral" description="All time customers" %}
+        {% if top_leads %}
+        {% include "components/stat-card.html" with label="Top Lead Score" value=top_leads.0.score suffix="/100" trend="up" description="Highest scored lead" %}
+        {% endif %}
+    </div>
+
+    <!-- Sales Pipeline Visualization -->
+    <div class="dashboard-section">
+        <div class="dashboard-section-header">
+            <h2 class="dashboard-section-title">Sales Pipeline</h2>
+            <button class="btn btn-secondary">Filter ▼</button>
+        </div>
+        <div class="pipeline-visualization">
+            <canvas id="pipeline-chart" height="100"></canvas>
+        </div>
+    </div>
+
+    <!-- Two Column Layout: Recent Activity & Hot Leads -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-xl); margin-bottom: var(--spacing-2xl);">
+        <!-- Recent Activity -->
+        <div class="dashboard-section">
+            <h2 class="dashboard-section-title">Recent Activity</h2>
+            <div class="recent-activity">
+                {% if top_leads %}
+                <div class="activity-item fade-in-delay-1">
+                    <div class="activity-icon">✓</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Deal closed</div>
+                        <div class="activity-description">{{ top_leads.0.lead.full_name }} - $50K</div>
+                        <div class="activity-time">2 min ago</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% if top_leads|length > 1 %}
+                <div class="activity-item fade-in-delay-2">
+                    <div class="activity-icon">+</div>
+                    <div class="activity-content">
+                        <div class="activity-title">New lead assigned</div>
+                        <div class="activity-description">{{ top_leads.1.lead.full_name }}</div>
+                        <div class="activity-time">15 min ago</div>
+                    </div>
+                </div>
+                {% endif %}
+                {% if recent_predictions %}
+                <div class="activity-item fade-in-delay-3">
+                    <div class="activity-icon">📊</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Pipeline updated</div>
+                        <div class="activity-description">{{ recent_predictions|length }} new predictions</div>
+                        <div class="activity-time">1 hour ago</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Hot Leads -->
+        <div class="dashboard-section">
+            <h2 class="dashboard-section-title">Hot Leads</h2>
+            <div class="hot-leads-grid">
+                {% for score in top_leads|slice:":3" %}
+                <div class="hot-lead-card hover-lift fade-in-delay-{{ forloop.counter }}">
+                    <div class="hot-lead-header">
+                        <h3 class="hot-lead-name">{{ score.lead.full_name|truncatewords:2 }}</h3>
+                        <span class="hot-lead-score">🔥 {{ score.score }}</span>
+                    </div>
+                    <div class="hot-lead-meta">
+                        {% if score.lead.company_name %}{{ score.lead.company_name }} • {% endif %}
+                        Last: 2 days ago
+                    </div>
+                    <div class="hot-lead-actions">
+                        <button class="btn btn-secondary" style="flex: 1;">Contact</button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-title">No hot leads</div>
+                    <div class="empty-state-description">Start scoring leads to see hot prospects here</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Scored Leads Table -->
+    <div class="dashboard-section">
+        <h2 class="dashboard-section-title">Top Scored Leads</h2>
+        <div class="modern-card">
+            <div class="modern-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Lead</th>
+                            <th>Company</th>
+                            <th>Score</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for score in top_leads %}
+                        <tr>
+                            <td>{{ score.lead.full_name }}</td>
+                            <td>{{ score.lead.company_name|default:"—" }}</td>
+                            <td>
+                                <span class="modern-badge {% if score.score >= 70 %}modern-badge-error{% elif score.score >= 40 %}modern-badge-warning{% else %}modern-badge-info{% endif %}">
+                                    {{ score.score }}/100
+                                </span>
+                            </td>
+                            <td>{{ score.score_category|title }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 2rem;">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">📋</div>
+                                    <div class="empty-state-title">No leads scored yet</div>
+                                    <div class="empty-state-description">Run lead scoring to get started</div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Suggested Actions -->
+    <div class="dashboard-section">
+        <h2 class="dashboard-section-title">AI Suggested Actions</h2>
+        <div class="modern-card">
+            {% for action in suggested_actions %}
+            <div style="padding: var(--spacing-md); border-bottom: 1px solid var(--border); transition: background-color 0.2s ease;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='transparent'">
+                <h4 style="margin: 0 0 var(--spacing-xs) 0; font-size: var(--font-body-large);">{{ action.title }}</h4>
+                <p style="margin: 0 0 var(--spacing-sm) 0; color: var(--text-secondary);">{{ action.description }}</p>
+                <span class="modern-badge modern-badge-{{ action.priority }}">{{ action.priority|title }} Priority</span>
+            </div>
+            {% empty %}
+            <div style="padding: var(--spacing-xl); text-align: center;">
+                <p style="color: var(--text-secondary);">No suggested actions at this time.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="dashboard-section">
+        <h2 class="dashboard-section-title">Quick Actions</h2>
+        <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+            <a href="{% url 'ai:lead_scores' %}" class="btn btn-primary">View All Lead Scores</a>
+            <a href="{% url 'ai:predictive_pipeline' %}" class="btn btn-primary">View Predictive Pipeline</a>
+            <a href="{% url 'ai:generate_email' %}" class="btn btn-primary">Generate Email</a>
+            <a href="{% url 'ai:smart_tasks' %}" class="btn btn-primary">Smart Tasks</a>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_scripts %}
+<script>
+// Initialize pipeline chart when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof ChartManager !== 'undefined' && document.getElementById('pipeline-chart')) {
+        const pipelineData = {
+            labels: ['Prospecting', 'Qualified', 'Proposal', 'Won'],
+            values: [125000, 340000, 210000, 89000]
+        };
+        
+        ChartManager.createPipelineChart('pipeline-chart', pipelineData);
+    }
+});
+</script>
+{% endblock %}
+
+

@@ -105,3 +105,27 @@ class Task(TaskBase):
             for f in uniq_files:
                 file_model.objects.create(file=f.file,
                                           content_object=self.task)
+
+    @property
+    def ai_priority_score(self):
+        """Get AI calculated priority score"""
+        try:
+            return self.ai_priority.priority_score
+        except:
+            return None
+
+    @property
+    def ai_urgency_score(self):
+        """Get AI calculated urgency score"""
+        try:
+            return self.ai_priority.urgency_score
+        except:
+            return None
+
+    @property
+    def ai_value_score(self):
+        """Get AI calculated value score"""
+        try:
+            return self.ai_priority.value_score
+        except:
+            return None

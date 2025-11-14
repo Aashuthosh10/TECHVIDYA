@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Test - No Template Inheritance</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 2rem;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2563EB; }
+        .success { color: #10B981; font-weight: bold; }
+        .error { color: #EF4444; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ Simple Test Page</h1>
+        <p class="success">If you can see this, Django is working!</p>
+        <p>This page doesn't use any template inheritance, so if this works but the other page doesn't, the issue is with the base template.</p>
+        <hr>
+        <h2>Next Steps:</h2>
+        <ol>
+            <li>If you see this page → Django is working, try the base template again</li>
+            <li>If you don't see this → Check server is running and URL is correct</li>
+        </ol>
+        <p><strong>Current URL:</strong> <code id="current-url"></code></p>
+        <p><strong>Server Time:</strong> <span id="server-time"></span></p>
+    </div>
+    <script>
+        document.getElementById('current-url').textContent = window.location.href;
+        document.getElementById('server-time').textContent = new Date().toLocaleString();
+    </script>
+</body>
+</html>
+

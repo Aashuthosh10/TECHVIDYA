@@ -201,3 +201,27 @@ class Deal(Base1):
         return self.next_step
 
     next_step_name.short_description = _('Next step')
+
+    @property
+    def ai_predicted_probability(self):
+        """Get AI predicted probability to close"""
+        try:
+            return self.ai_prediction.probability
+        except:
+            return None
+
+    @property
+    def ai_predicted_close_date(self):
+        """Get AI predicted close date"""
+        try:
+            return self.ai_prediction.predicted_close_date
+        except:
+            return None
+
+    @property
+    def ai_predicted_value(self):
+        """Get AI predicted deal value"""
+        try:
+            return self.ai_prediction.predicted_value
+        except:
+            return None

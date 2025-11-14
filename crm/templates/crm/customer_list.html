@@ -1,0 +1,218 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'common/css/customer-detail-modal.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <script src="{% static 'common/js/customer-detail-modal.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="customer-list-container">
+    <h1>{% translate 'Customers' %}</h1>
+    
+    <!-- Customer Cards Grid -->
+    <div class="customer-cards-grid" id="customer-cards-grid">
+        {% for company in companies %}
+        <div class="customer-card" data-customer-id="{{ company.id }}" onclick="openCustomerModal({{ company.id }}, this)">
+            <div class="customer-card-header">
+                <div class="customer-card-avatar">
+                    <span class="customer-card-initials">{{ company.full_name|slice:":2"|upper }}</span>
+                </div>
+                <div class="customer-card-info">
+                    <h3 class="customer-card-name">{{ company.full_name }}</h3>
+                    {% if company.industry.all %}
+                    <span class="customer-card-industry">{{ company.industry.all|first }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="customer-card-body">
+                {% if company.email %}
+                <div class="customer-card-item">
+                    <i class="material-icons customer-card-icon">email</i>
+                    <span class="customer-card-value">{{ company.email|truncatewords:1 }}</span>
+                </div>
+                {% endif %}
+                {% if company.phone %}
+                <div class="customer-card-item">
+                    <i class="material-icons customer-card-icon">phone</i>
+                    <span class="customer-card-value">{{ company.phone }}</span>
+                </div>
+                {% endif %}
+                {% if company.city_name %}
+                <div class="customer-card-item">
+                    <i class="material-icons customer-card-icon">location_on</i>
+                    <span class="customer-card-value">{{ company.city_name }}{% if company.country %}, {{ company.country }}{% endif %}</span>
+                </div>
+                {% endif %}
+            </div>
+            <div class="customer-card-footer">
+                <div class="customer-card-stats">
+                    {% if company.deal_set.count %}
+                    <span class="customer-card-stat">
+                        <i class="material-icons">handshake</i>
+                        {{ company.deal_set.count }} {% translate 'deals' %}
+                    </span>
+                    {% endif %}
+                    {% if company.contact_set.count %}
+                    <span class="customer-card-stat">
+                        <i class="material-icons">people</i>
+                        {{ company.contact_set.count }} {% translate 'contacts' %}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="customer-empty-state">
+            <i class="material-icons customer-empty-icon">business</i>
+            <p class="customer-empty-text">{% translate 'No customers found' %}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Include Customer Detail Modal -->
+{% include "crm/customer_detail_modal.html" %}
+
+<style>
+/* Customer List Styles */
+.customer-list-container {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.customer-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.customer-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.customer-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+    border-color: var(--accent);
+}
+
+.customer-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.customer-card-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.customer-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.customer-card-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 4px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.customer-card-industry {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.customer-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.customer-card-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.customer-card-icon {
+    font-size: 18px;
+    width: 20px;
+    color: var(--text-tertiary);
+}
+
+.customer-card-value {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.customer-card-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: auto;
+}
+
+.customer-card-stats {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.customer-card-stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.customer-card-stat .material-icons {
+    font-size: 16px;
+}
+
+@media (max-width: 768px) {
+    .customer-list-container {
+        padding: 16px;
+    }
+    
+    .customer-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+</style>
+{% endblock %}
+

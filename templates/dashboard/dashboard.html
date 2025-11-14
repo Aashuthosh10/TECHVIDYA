@@ -1,0 +1,1338 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block navbar_title %}Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ========================================================================
+       DASHBOARD SPECIFIC STYLES
+       ======================================================================== */
+    
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: var(--spacing-xl, 32px);
+    }
+
+    /* Page Header */
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: var(--spacing-2xl, 48px);
+        flex-wrap: wrap;
+        gap: var(--spacing-lg, 24px);
+    }
+
+    .dashboard-header-left {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .dashboard-greeting {
+        font-size: var(--font-heading-1, 36px);
+        font-weight: 700;
+        color: var(--color-text-primary, #111827);
+        margin: 0 0 var(--spacing-xs, 4px) 0;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .dashboard-subtitle {
+        font-size: var(--font-body-large, 18px);
+        color: var(--color-text-secondary, #6B7280);
+        margin: 0 0 var(--spacing-sm, 8px) 0;
+    }
+
+    .dashboard-date {
+        font-size: var(--font-small, 14px);
+        color: var(--color-text-tertiary, #9CA3AF);
+        margin: 0;
+    }
+
+    .dashboard-header-right {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md, 16px);
+    }
+
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+        padding: var(--spacing-sm, 8px) var(--spacing-lg, 24px);
+        background: var(--color-primary, #2563EB);
+        color: white;
+        border: none;
+        border-radius: var(--radius-md, 12px);
+        font-size: var(--font-body, 16px);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--transition-base, 0.3s) ease;
+        text-decoration: none;
+    }
+
+    .btn-primary:hover {
+        background: var(--color-primary-dark, #1E40AF);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg, 0 10px 15px rgba(0, 0, 0, 0.1));
+    }
+
+    .btn-icon {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: var(--color-bg-secondary, #F9FAFB);
+        color: var(--color-text-secondary, #6B7280);
+        border-radius: var(--radius-md, 12px);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-base, 0.3s) ease;
+    }
+
+    .btn-icon:hover {
+        background: var(--color-bg-tertiary, #E9ECEF);
+        color: var(--color-text-primary, #111827);
+    }
+
+    .btn-icon.rotating {
+        animation: rotate 0.6s ease-in-out;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Stats Cards Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--spacing-lg, 24px);
+        margin-bottom: var(--spacing-2xl, 48px);
+    }
+
+    .stat-card {
+        background: var(--color-background, #FFFFFF);
+        border-radius: var(--radius-lg, 16px);
+        padding: var(--spacing-lg, 24px);
+        box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07));
+        border: 1px solid var(--color-border, #E5E7EB);
+        transition: all var(--transition-base, 0.3s) ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, transparent, currentColor, transparent);
+        opacity: 0;
+        transition: opacity var(--transition-base, 0.3s) ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl, 0 20px 25px rgba(0, 0, 0, 0.15));
+        cursor: pointer;
+    }
+
+    .stat-card:hover::before {
+        opacity: 0.3;
+    }
+
+    .stat-card.revenue {
+        background: linear-gradient(135deg, #FFFFFF 0%, #E0F2FE 100%);
+        color: #0369A1;
+    }
+
+    .stat-card.deals {
+        background: linear-gradient(135deg, #FFFFFF 0%, #D1FAE5 100%);
+        color: #059669;
+    }
+
+    .stat-card.customers {
+        background: linear-gradient(135deg, #FFFFFF 0%, #E9D5FF 100%);
+        color: #7C3AED;
+    }
+
+    .stat-card.conversion {
+        background: linear-gradient(135deg, #FFFFFF 0%, #FEF3C7 100%);
+        color: #D97706;
+    }
+
+    .stat-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--spacing-md, 16px);
+    }
+
+    .stat-card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md, 12px);
+        background: rgba(255, 255, 255, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .stat-card-label {
+        font-size: var(--font-small, 14px);
+        font-weight: 500;
+        color: var(--color-text-secondary, #6B7280);
+        margin-bottom: var(--spacing-xs, 4px);
+    }
+
+    .stat-card-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--color-text-primary, #111827);
+        margin-bottom: var(--spacing-sm, 8px);
+        line-height: 1.2;
+    }
+
+    .stat-card-change {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+        font-size: var(--font-small, 14px);
+        font-weight: 500;
+    }
+
+    .stat-card-change.up {
+        color: var(--color-success, #10B981);
+    }
+
+    .stat-card-change.down {
+        color: var(--color-danger, #EF4444);
+    }
+
+    .stat-card-change.neutral {
+        color: var(--color-text-secondary, #6B7280);
+    }
+
+    /* Sales Pipeline */
+    .pipeline-card {
+        background: var(--color-background, #FFFFFF);
+        border-radius: var(--radius-lg, 16px);
+        padding: var(--spacing-lg, 24px);
+        box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07));
+        border: 1px solid var(--color-border, #E5E7EB);
+        margin-bottom: var(--spacing-2xl, 48px);
+    }
+
+    .pipeline-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-lg, 24px);
+    }
+
+    .pipeline-title {
+        font-size: var(--font-heading-2, 24px);
+        font-weight: 600;
+        color: var(--color-text-primary, #111827);
+        margin: 0;
+    }
+
+    .pipeline-filter {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+        padding: var(--spacing-xs, 4px) var(--spacing-md, 16px);
+        background: var(--color-bg-secondary, #F9FAFB);
+        border: 1px solid var(--color-border, #E5E7EB);
+        border-radius: var(--radius-md, 12px);
+        cursor: pointer;
+        font-size: var(--font-small, 14px);
+        color: var(--color-text-secondary, #6B7280);
+    }
+
+    .pipeline-stages {
+        display: flex;
+        gap: var(--spacing-md, 16px);
+        align-items: flex-end;
+        min-height: 200px;
+        margin-top: var(--spacing-lg, 24px);
+    }
+
+    .pipeline-stage {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+        position: relative;
+    }
+
+    .pipeline-bar {
+        width: 100%;
+        background: linear-gradient(180deg, var(--color-primary, #2563EB), var(--color-primary-light, #60A5FA));
+        border-radius: var(--radius-md, 12px) var(--radius-md, 12px) 0 0;
+        min-height: 40px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: var(--spacing-sm, 8px);
+        color: white;
+        font-weight: 600;
+        font-size: var(--font-small, 14px);
+        transition: all var(--transition-base, 0.3s) ease;
+        position: relative;
+        cursor: pointer;
+    }
+
+    .pipeline-bar:hover {
+        transform: scaleY(1.05);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .pipeline-bar.prospecting {
+        background: linear-gradient(180deg, #3B82F6, #60A5FA);
+    }
+
+    .pipeline-bar.qualified {
+        background: linear-gradient(180deg, #2563EB, #3B82F6);
+    }
+
+    .pipeline-bar.proposal {
+        background: linear-gradient(180deg, #1D4ED8, #2563EB);
+    }
+
+    .pipeline-bar.negotiation {
+        background: linear-gradient(180deg, #10B981, #34D399);
+    }
+
+    .pipeline-bar.won {
+        background: linear-gradient(180deg, #059669, #10B981);
+    }
+
+    .pipeline-tooltip {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        background: var(--color-text-primary, #111827);
+        color: white;
+        padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+        border-radius: var(--radius-sm, 8px);
+        font-size: var(--font-small, 14px);
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: all var(--transition-fast, 0.15s) ease;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .pipeline-tooltip::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 6px solid transparent;
+        border-top-color: var(--color-text-primary, #111827);
+    }
+
+    .pipeline-bar:hover .pipeline-tooltip {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(-12px);
+    }
+
+    .pipeline-label {
+        font-size: var(--font-small, 14px);
+        font-weight: 500;
+        color: var(--color-text-secondary, #6B7280);
+        text-align: center;
+    }
+
+    .pipeline-conversion {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: var(--color-text-tertiary, #9CA3AF);
+        white-space: nowrap;
+    }
+
+    /* Two Column Layout */
+    .dashboard-two-column {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: var(--spacing-xl, 32px);
+        margin-bottom: var(--spacing-2xl, 48px);
+    }
+
+    /* Recent Activity */
+    .activity-card {
+        background: var(--color-background, #FFFFFF);
+        border-radius: var(--radius-lg, 16px);
+        padding: var(--spacing-lg, 24px);
+        box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07));
+        border: 1px solid var(--color-border, #E5E7EB);
+    }
+
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-lg, 24px);
+    }
+
+    .activity-title {
+        font-size: var(--font-heading-2, 24px);
+        font-weight: 600;
+        color: var(--color-text-primary, #111827);
+        margin: 0;
+    }
+
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--spacing-md, 16px);
+        padding: var(--spacing-md, 16px);
+        border-bottom: 1px solid var(--color-border, #E5E7EB);
+        transition: background-color var(--transition-fast, 0.15s) ease;
+        cursor: pointer;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-item:hover {
+        background: var(--color-bg-secondary, #F9FAFB);
+        border-radius: var(--radius-md, 12px);
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-full, 9999px);
+        background: var(--accent-light, #DBEAFE);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 20px;
+    }
+
+    .activity-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .activity-text {
+        font-size: var(--font-body, 16px);
+        font-weight: 500;
+        color: var(--color-text-primary, #111827);
+        margin: 0 0 var(--spacing-xs, 4px) 0;
+    }
+
+    .activity-name {
+        font-weight: 600;
+        color: var(--color-primary, #2563EB);
+        cursor: pointer;
+    }
+
+    .activity-name:hover {
+        text-decoration: underline;
+    }
+
+    .activity-time {
+        font-size: var(--font-small, 14px);
+        color: var(--color-text-tertiary, #9CA3AF);
+        margin: 0;
+    }
+
+    /* Hot Leads */
+    .hot-leads-card {
+        background: var(--color-background, #FFFFFF);
+        border-radius: var(--radius-lg, 16px);
+        padding: var(--spacing-lg, 24px);
+        box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07));
+        border: 1px solid var(--color-border, #E5E7EB);
+    }
+
+    .hot-leads-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-lg, 24px);
+    }
+
+    .hot-leads-title {
+        font-size: var(--font-heading-2, 24px);
+        font-weight: 600;
+        color: var(--color-text-primary, #111827);
+        margin: 0;
+    }
+
+    .view-all-link {
+        font-size: var(--font-small, 14px);
+        color: var(--color-primary, #2563EB);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .view-all-link:hover {
+        text-decoration: underline;
+    }
+
+    .hot-leads-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md, 16px);
+    }
+
+    .hot-lead-item {
+        background: var(--color-bg-secondary, #F9FAFB);
+        border-radius: var(--radius-md, 12px);
+        padding: var(--spacing-md, 16px);
+        border-left: 4px solid var(--color-danger, #EF4444);
+        transition: all var(--transition-base, 0.3s) ease;
+        cursor: pointer;
+    }
+
+    .hot-lead-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07));
+    }
+
+    .hot-lead-header-item {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md, 16px);
+        margin-bottom: var(--spacing-sm, 8px);
+    }
+
+    .hot-lead-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-full, 9999px);
+        background: var(--color-primary, #2563EB);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: var(--font-body, 16px);
+        flex-shrink: 0;
+    }
+
+    .hot-lead-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .hot-lead-company {
+        font-size: var(--font-body-large, 18px);
+        font-weight: 600;
+        color: var(--color-text-primary, #111827);
+        margin: 0 0 var(--spacing-xs, 4px) 0;
+    }
+
+    .hot-lead-contact {
+        font-size: var(--font-small, 14px);
+        color: var(--color-text-secondary, #6B7280);
+        margin: 0;
+    }
+
+    .hot-lead-score {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+        padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+        background: var(--color-danger, #EF4444);
+        color: white;
+        border-radius: var(--radius-full, 9999px);
+        font-size: var(--font-small, 14px);
+        font-weight: 600;
+    }
+
+    .hot-lead-meta {
+        font-size: var(--font-small, 14px);
+        color: var(--color-text-tertiary, #9CA3AF);
+        margin: var(--spacing-sm, 8px) 0;
+    }
+
+    .hot-lead-actions {
+        display: flex;
+        gap: var(--spacing-sm, 8px);
+        margin-top: var(--spacing-sm, 8px);
+    }
+
+    .btn-small {
+        flex: 1;
+        padding: var(--spacing-xs, 4px) var(--spacing-sm, 8px);
+        background: var(--color-bg-primary, #FFFFFF);
+        border: 1px solid var(--color-border, #E5E7EB);
+        border-radius: var(--radius-sm, 8px);
+        font-size: var(--font-small, 14px);
+        color: var(--color-text-secondary, #6B7280);
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.15s) ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .btn-small:hover {
+        background: var(--color-bg-secondary, #F9FAFB);
+        color: var(--color-text-primary, #111827);
+        border-color: var(--color-border-hover, #D1D5DB);
+    }
+
+    /* Revenue Chart */
+    .chart-card {
+        background: var(--color-background, #FFFFFF);
+        border-radius: var(--radius-lg, 16px);
+        padding: var(--spacing-lg, 24px);
+        box-shadow: var(--shadow-md, 0 4px 6px rgba(0, 0, 0, 0.07));
+        border: 1px solid var(--color-border, #E5E7EB);
+        margin-bottom: var(--spacing-2xl, 48px);
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--spacing-lg, 24px);
+        flex-wrap: wrap;
+        gap: var(--spacing-md, 16px);
+    }
+
+    .chart-title {
+        font-size: var(--font-heading-2, 24px);
+        font-weight: 600;
+        color: var(--color-text-primary, #111827);
+        margin: 0;
+    }
+
+    .chart-period-selector {
+        display: flex;
+        gap: var(--spacing-xs, 4px);
+        background: var(--color-bg-secondary, #F9FAFB);
+        padding: var(--spacing-xs, 4px);
+        border-radius: var(--radius-md, 12px);
+    }
+
+    .period-btn {
+        padding: var(--spacing-xs, 4px) var(--spacing-md, 16px);
+        background: transparent;
+        border: none;
+        border-radius: var(--radius-sm, 8px);
+        font-size: var(--font-small, 14px);
+        color: var(--color-text-secondary, #6B7280);
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.15s) ease;
+    }
+
+    .period-btn:hover {
+        color: var(--color-text-primary, #111827);
+        background: var(--color-bg-primary, #FFFFFF);
+    }
+
+    .period-btn.active {
+        background: var(--color-primary, #2563EB);
+        color: white;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+
+    /* Empty States */
+    .empty-state {
+        text-align: center;
+        padding: var(--spacing-2xl, 48px) var(--spacing-lg, 24px);
+    }
+
+    .empty-state-icon {
+        font-size: 64px;
+        margin-bottom: var(--spacing-lg, 24px);
+        opacity: 0.5;
+    }
+
+    .empty-state-title {
+        font-size: var(--font-heading-2, 24px);
+        font-weight: 600;
+        color: var(--color-text-primary, #111827);
+        margin: 0 0 var(--spacing-sm, 8px) 0;
+    }
+
+    .empty-state-description {
+        font-size: var(--font-body, 16px);
+        color: var(--color-text-secondary, #6B7280);
+        margin: 0 0 var(--spacing-lg, 24px) 0;
+    }
+
+    /* Toast Notification */
+    .toast {
+        position: fixed;
+        bottom: var(--spacing-xl, 32px);
+        right: var(--spacing-xl, 32px);
+        background: var(--color-text-primary, #111827);
+        color: white;
+        padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+        border-radius: var(--radius-md, 12px);
+        box-shadow: var(--shadow-xl, 0 20px 25px rgba(0, 0, 0, 0.15));
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition: all var(--transition-base, 0.3s) ease;
+        z-index: 1000;
+    }
+
+    .toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1023px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .dashboard-two-column {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .dashboard-container {
+            padding: var(--spacing-md, 16px);
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .dashboard-greeting {
+            font-size: var(--font-heading-2, 24px);
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pipeline-stages {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .pipeline-bar {
+            height: 60px;
+        }
+
+        .chart-container {
+            height: 250px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Page Header -->
+    <div class="dashboard-header">
+        <div class="dashboard-header-left">
+            <h1 class="dashboard-greeting" id="greeting">
+                Good <span id="time-of-day">morning</span>, {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %} 👋
+            </h1>
+            <p class="dashboard-subtitle">Here's what's happening with your sales today</p>
+            <p class="dashboard-date">{% now "l, F j, Y" %}</p>
+        </div>
+        <div class="dashboard-header-right">
+            <button class="btn-icon" id="refresh-btn" aria-label="Refresh dashboard">
+                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+            </button>
+            <a href="{% url 'customer_create' %}" class="btn-primary">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                New Customer
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <!-- Total Revenue -->
+        <div class="stat-card revenue">
+            <div class="stat-card-header">
+                <div class="stat-card-icon">
+                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="stat-card-label">Total Revenue</div>
+            <div class="stat-card-value" data-value="{{ stats.revenue.value|default:0 }}" data-prefix="$" data-suffix="" data-animate-number="{{ stats.revenue.value|default:0 }}">
+                ${{ stats.revenue.value|floatformat:0|intcomma|default:"0" }}
+            </div>
+            <div class="stat-card-change {{ stats.revenue.trend|default:'neutral' }}">
+                <i data-lucide="arrow-{% if stats.revenue.trend == 'up' %}up{% elif stats.revenue.trend == 'down' %}down{% else %}minus{% endif %}" class="w-4 h-4"></i>
+                <span>{{ stats.revenue.change|default:0|add:0|abs }}% from last month</span>
+            </div>
+        </div>
+
+        <!-- Active Deals -->
+        <div class="stat-card deals">
+            <div class="stat-card-header">
+                <div class="stat-card-icon">
+                    <i data-lucide="target" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="stat-card-label">Active Deals</div>
+            <div class="stat-card-value" data-value="{{ stats.active_deals.value|default:0 }}" data-prefix="" data-suffix="" data-animate-number="{{ stats.active_deals.value|default:0 }}">
+                {{ stats.active_deals.value|default:"0" }}
+            </div>
+            <div class="stat-card-change {{ stats.active_deals.trend|default:'neutral' }}">
+                <i data-lucide="arrow-{% if stats.active_deals.trend == 'up' %}up{% elif stats.active_deals.trend == 'down' %}down{% else %}minus{% endif %}" class="w-4 h-4"></i>
+                <span>{{ stats.active_deals.change|default:0|add:0|abs }} new this week</span>
+            </div>
+        </div>
+
+        <!-- Total Customers -->
+        <div class="stat-card customers">
+            <div class="stat-card-header">
+                <div class="stat-card-icon">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="stat-card-label">Total Customers</div>
+            <div class="stat-card-value" data-value="{{ stats.customers.value|default:0 }}" data-prefix="" data-suffix="" data-animate-number="{{ stats.customers.value|default:0 }}">
+                {{ stats.customers.value|default:"0"|intcomma }}
+            </div>
+            <div class="stat-card-change {{ stats.customers.trend|default:'neutral' }}">
+                <i data-lucide="arrow-{% if stats.customers.trend == 'up' %}up{% elif stats.customers.trend == 'down' %}down{% else %}minus{% endif %}" class="w-4 h-4"></i>
+                <span>{{ stats.customers.change|default:0|add:0|abs }} from last month</span>
+            </div>
+        </div>
+
+        <!-- Conversion Rate -->
+        <div class="stat-card conversion">
+            <div class="stat-card-header">
+                <div class="stat-card-icon">
+                    <i data-lucide="percent" class="w-6 h-6"></i>
+                </div>
+            </div>
+            <div class="stat-card-label">Conversion Rate</div>
+            <div class="stat-card-value" data-value="{{ stats.conversion_rate.value|default:0 }}" data-prefix="" data-suffix="%" data-animate-number="{{ stats.conversion_rate.value|default:0 }}">
+                {{ stats.conversion_rate.value|default:"0" }}%
+            </div>
+            <div class="stat-card-change {{ stats.conversion_rate.trend|default:'neutral' }}">
+                <i data-lucide="arrow-{% if stats.conversion_rate.trend == 'up' %}up{% elif stats.conversion_rate.trend == 'down' %}down{% else %}minus{% endif %}" class="w-4 h-4"></i>
+                <span>{{ stats.conversion_rate.change|default:0|add:0|abs }}% improvement</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sales Pipeline Visualization -->
+    <div class="pipeline-card">
+        <div class="pipeline-header">
+            <h2 class="pipeline-title">Sales Pipeline</h2>
+            <div class="pipeline-filter">
+                <span>This Month</span>
+                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </div>
+        </div>
+        <div class="pipeline-stages">
+            {% for stage in pipeline %}
+            <div class="pipeline-stage">
+                <div class="pipeline-conversion">{% if forloop.counter > 1 %}—{% endif %}</div>
+                {% if stage.count > 0 %}
+                {% widthratio stage.value 100000 100 as height_percent %}
+                <div class="pipeline-bar {% cycle 'prospecting' 'qualified' 'proposal' 'negotiation' 'won' %}" style="height: {% if height_percent|add:"0" > 100 %}100{% else %}{{ height_percent|add:"0" }}{% endif %}%;" data-value="{{ stage.value }}" data-deals="{{ stage.count }}">
+                    <span>${{ stage.value|floatformat:0|intcomma|default:"0" }}</span>
+                    <div class="pipeline-tooltip">{{ stage.count }} deals • ${{ stage.value|floatformat:0|intcomma|default:"0" }}</div>
+                </div>
+                {% else %}
+                <div class="pipeline-bar" style="height: 0%;" data-value="0" data-deals="0">
+                    <span>$0</span>
+                    <div class="pipeline-tooltip">0 deals • $0</div>
+                </div>
+                {% endif %}
+                <div class="pipeline-label">{{ stage.stage_display }}</div>
+            </div>
+            {% empty %}
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <p>No pipeline data available</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="dashboard-two-column">
+        <!-- Recent Activity -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <h2 class="activity-title">Recent Activity</h2>
+            </div>
+            <div class="activity-list">
+                {% if recent_activity %}
+                    {% for activity in recent_activity %}
+                    <div class="activity-item">
+                        <div class="activity-icon">{{ activity.icon }}</div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                {{ activity.title }}
+                                {% if activity.customer %}
+                                - <span class="activity-name">{{ activity.customer.full_name }}</span>
+                                {% elif activity.company %}
+                                - <span class="activity-name">{{ activity.company.full_name }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="activity-time">{{ activity.activity_date|timesince }} ago</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Placeholder Activities -->
+                    <div class="activity-item">
+                        <div class="activity-icon">✅</div>
+                        <div class="activity-content">
+                            <div class="activity-text">Deal closed - <span class="activity-name">TechCorp</span> - $50,000</div>
+                            <div class="activity-time">2 min ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">🆕</div>
+                        <div class="activity-content">
+                            <div class="activity-text">New lead assigned - <span class="activity-name">StartupXYZ</span></div>
+                            <div class="activity-time">15 min ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">📅</div>
+                        <div class="activity-content">
+                            <div class="activity-text">Meeting scheduled - <span class="activity-name">Enterprise Inc.</span></div>
+                            <div class="activity-time">1 hour ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">📄</div>
+                        <div class="activity-content">
+                            <div class="activity-text">Proposal sent - <span class="activity-name">SmallBiz LLC</span></div>
+                            <div class="activity-time">3 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">📞</div>
+                        <div class="activity-content">
+                            <div class="activity-text">Customer contacted - <span class="activity-name">MegaCorp</span></div>
+                            <div class="activity-time">5 hours ago</div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Hot Leads -->
+        <div class="hot-leads-card">
+            <div class="hot-leads-header">
+                <h2 class="hot-leads-title">Hot Leads 🔥</h2>
+                <a href="#" class="view-all-link">View All</a>
+            </div>
+            <div class="hot-leads-list">
+                {% if hot_leads %}
+                    {% for lead in hot_leads %}
+                    <div class="hot-lead-item">
+                        <div class="hot-lead-header-item">
+                            <div class="hot-lead-avatar">
+                                {{ lead.full_name|first|upper }}
+                            </div>
+                            <div class="hot-lead-info">
+                                <div class="hot-lead-company">{{ lead.company.full_name|default:"No Company" }}</div>
+                                <div class="hot-lead-contact">{{ lead.full_name }} {% if lead.title %}• {{ lead.title }}{% endif %}</div>
+                            </div>
+                            <div class="hot-lead-score">{{ lead.deal_count|default:0 }}</div>
+                        </div>
+                        <div class="hot-lead-meta">
+                            {% if lead.was_in_touch %}
+                                Last contact: {{ lead.was_in_touch|timesince }} ago
+                            {% else %}
+                                No contact yet
+                            {% endif %}
+                        </div>
+                        <div class="hot-lead-actions">
+                            <a href="mailto:{{ lead.email }}" class="btn-small">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                                Email
+                            </a>
+                            <a href="{% url 'customer_detail' lead.id %}" class="btn-small">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Placeholder Hot Leads -->
+                    <div class="hot-lead-item">
+                        <div class="hot-lead-header-item">
+                            <div class="hot-lead-avatar">TC</div>
+                            <div class="hot-lead-info">
+                                <div class="hot-lead-company">TechCorp</div>
+                                <div class="hot-lead-contact">John Smith • CEO</div>
+                            </div>
+                            <div class="hot-lead-score">95</div>
+                        </div>
+                        <div class="hot-lead-meta">Last contact: 2 days ago</div>
+                        <div class="hot-lead-actions">
+                            <a href="#" class="btn-small">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                                Email
+                            </a>
+                            <a href="#" class="btn-small">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </a>
+                        </div>
+                    </div>
+                    <div class="hot-lead-item">
+                        <div class="hot-lead-header-item">
+                            <div class="hot-lead-avatar">SI</div>
+                            <div class="hot-lead-info">
+                                <div class="hot-lead-company">StartupInc</div>
+                                <div class="hot-lead-contact">Sarah Johnson • Founder</div>
+                            </div>
+                            <div class="hot-lead-score">88</div>
+                        </div>
+                        <div class="hot-lead-meta">Last contact: 1 day ago</div>
+                        <div class="hot-lead-actions">
+                            <a href="#" class="btn-small">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                                Email
+                            </a>
+                            <a href="#" class="btn-small">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </a>
+                        </div>
+                    </div>
+                    <div class="hot-lead-item">
+                        <div class="hot-lead-header-item">
+                            <div class="hot-lead-avatar">EI</div>
+                            <div class="hot-lead-info">
+                                <div class="hot-lead-company">Enterprise Inc</div>
+                                <div class="hot-lead-contact">Michael Brown • Director</div>
+                            </div>
+                            <div class="hot-lead-score">82</div>
+                        </div>
+                        <div class="hot-lead-meta">Last contact: 3 days ago</div>
+                        <div class="hot-lead-actions">
+                            <a href="#" class="btn-small">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                                Email
+                            </a>
+                            <a href="#" class="btn-small">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                                View
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Trend Chart -->
+    <div class="chart-card">
+        <div class="chart-header">
+            <h2 class="chart-title">Revenue Trend</h2>
+            <div class="chart-period-selector">
+                <button class="period-btn" data-period="7D">7D</button>
+                <button class="period-btn active" data-period="30D">30D</button>
+                <button class="period-btn" data-period="90D">90D</button>
+                <button class="period-btn" data-period="1Y">1Y</button>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="revenue-chart"></canvas>
+        </div>
+    </div>
+
+    <!-- Empty States (if needed) -->
+    {% if deal_count == 0 %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📊</div>
+        <h3 class="empty-state-title">No deals yet</h3>
+        <p class="empty-state-description">Create your first deal to get started!</p>
+        <a href="#" class="btn-primary">Create Deal</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast">
+    <span>Dashboard updated</span>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Lucide icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    // Dynamic greeting based on time of day
+    const hour = new Date().getHours();
+    const timeOfDay = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+    const timeOfDayElement = document.getElementById('time-of-day');
+    if (timeOfDayElement) {
+        timeOfDayElement.textContent = timeOfDay;
+    }
+
+    // Animated number counting
+    function animateValue(element, start, end, duration, prefix = '', suffix = '') {
+        const startTime = performance.now();
+        const isDecimal = end % 1 !== 0;
+        
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            // Ease-out function
+            const easeOut = 1 - Math.pow(1 - progress, 3);
+            const current = start + (end - start) * easeOut;
+            
+            if (isDecimal) {
+                element.textContent = prefix + current.toFixed(1) + suffix;
+            } else {
+                element.textContent = prefix + Math.floor(current).toLocaleString() + suffix;
+            }
+            
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            } else {
+                element.textContent = prefix + (isDecimal ? end.toFixed(1) : Math.floor(end).toLocaleString()) + suffix;
+            }
+        }
+        
+        requestAnimationFrame(update);
+    }
+
+    // Animate all stat cards
+    const statCards = document.querySelectorAll('.stat-card-value[data-value]');
+    statCards.forEach(card => {
+        const value = parseFloat(card.getAttribute('data-value'));
+        const prefix = card.getAttribute('data-prefix') || '';
+        const suffix = card.getAttribute('data-suffix') || '';
+        animateValue(card, 0, value, 1500, prefix, suffix);
+    });
+
+    // Refresh button
+    const refreshBtn = document.getElementById('refresh-btn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            this.classList.add('rotating');
+            setTimeout(() => {
+                this.classList.remove('rotating');
+            }, 600);
+            
+            // Show toast
+            const toast = document.getElementById('toast');
+            if (toast) {
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        });
+    }
+
+    // Period selector for chart
+    const periodButtons = document.querySelectorAll('.period-btn');
+    periodButtons.forEach(btn => {
+        btn.addEventListener('click', function() {
+            periodButtons.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            // Update chart data based on period
+            updateChart(this.getAttribute('data-period'));
+        });
+    });
+
+    // Revenue Chart
+    let revenueChart = null;
+    const chartCanvas = document.getElementById('revenue-chart');
+    
+    function initChart() {
+        if (!chartCanvas) return;
+        
+        const ctx = chartCanvas.getContext('2d');
+        
+        // Use real data from Django
+        const labels = {{ revenue_trend.labels|safe|default:"[]" }};
+        const data = {{ revenue_trend.values|safe|default:"[]" }};
+        
+        // Fallback to sample data if no real data
+        if (labels.length === 0 || data.length === 0) {
+            const today = new Date();
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+                data.push(Math.floor(Math.random() * 10000) + 5000);
+            }
+        }
+
+        revenueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Revenue',
+                    data: data,
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#2563EB',
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: '#111827',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: '600'
+                        },
+                        bodyFont: {
+                            size: 14
+                        },
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return '$' + context.parsed.y.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                animation: {
+                    duration: 1000,
+                    easing: 'easeOutQuart'
+                }
+            }
+        });
+    }
+
+    function updateChart(period) {
+        if (!revenueChart) return;
+        
+        // Generate new data based on period
+        const dataPoints = period === '7D' ? 7 : period === '30D' ? 30 : period === '90D' ? 90 : 365;
+        const labels = [];
+        const data = [];
+        const today = new Date();
+        
+        for (let i = dataPoints - 1; i >= 0; i--) {
+            const date = new Date(today);
+            if (period === '1Y') {
+                date.setDate(date.getDate() - i * 7); // Weekly data for 1 year
+            } else {
+                date.setDate(date.getDate() - i);
+            }
+            
+            const labelFormat = period === '1Y' 
+                ? date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+                : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            labels.push(labelFormat);
+            data.push(Math.floor(Math.random() * 10000) + 5000);
+        }
+        
+        revenueChart.data.labels = labels;
+        revenueChart.data.datasets[0].data = data;
+        revenueChart.update('active');
+    }
+
+    // Lazy load chart using IntersectionObserver
+    if ('IntersectionObserver' in window) {
+        const chartObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !revenueChart) {
+                    initChart();
+                    chartObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        if (chartCanvas) {
+            chartObserver.observe(chartCanvas);
+        }
+    } else {
+        // Fallback for browsers without IntersectionObserver
+        initChart();
+    }
+
+    // Pipeline bar animations
+    const pipelineBars = document.querySelectorAll('.pipeline-bar');
+    pipelineBars.forEach(bar => {
+        const height = bar.style.height;
+        bar.style.height = '0%';
+        setTimeout(() => {
+            bar.style.transition = 'height 0.8s ease-out';
+            bar.style.height = height;
+        }, 100);
+    });
+});
+</script>
+{% endblock %}
+

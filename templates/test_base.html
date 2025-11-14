@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Test Page - New Base Template{% endblock %}
+{% block navbar_title %}Test Page - New Base Template{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem; background: #FFFFFF; min-height: 100vh;">
+    <h1 style="font-size: 2rem; font-weight: 600; margin-bottom: 1rem; color: #111827;">
+        🎉 New Base Template is Working!
+    </h1>
+    
+    <div style="background: var(--color-bg-secondary); padding: 2rem; border-radius: 12px; margin-bottom: 2rem; border: 1px solid var(--color-border);">
+        <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; color: var(--color-text-primary);">
+            Features to Test:
+        </h2>
+        <ul style="list-style: disc; padding-left: 2rem; color: var(--color-text-secondary); line-height: 1.8;">
+            <li>✅ Sticky navbar at the top</li>
+            <li>✅ Collapsible sidebar on the left (click the collapse button at bottom)</li>
+            <li>✅ Dark mode toggle (sun/moon icon in navbar)</li>
+            <li>✅ User profile dropdown (click your avatar)</li>
+            <li>✅ Search bar in center (placeholder for now)</li>
+            <li>✅ Mobile menu (resize window or use mobile device)</li>
+            <li>✅ Keyboard shortcuts: ⌘/Ctrl + B (toggle sidebar), ⌘/Ctrl + / (dark mode)</li>
+        </ul>
+    </div>
+
+    <div style="background: var(--color-bg-secondary); padding: 2rem; border-radius: 12px; border: 1px solid var(--color-border);">
+        <h2 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; color: var(--color-text-primary);">
+            Next Steps:
+        </h2>
+        <ol style="list-style: decimal; padding-left: 2rem; color: var(--color-text-secondary); line-height: 1.8;">
+            <li>Update your existing pages to extend <code>base.html</code> instead of <code>admin/base_site.html</code></li>
+            <li>Configure the URLs in the sidebar (dashboard, customers, deals, etc.)</li>
+            <li>Customize the logo and branding</li>
+            <li>Add your actual page content</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}
+

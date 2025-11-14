@@ -1,0 +1,155 @@
+{% load humanize %}
+
+{% if customers %}
+<table class="customer-table desktop-table w-full">
+    <thead>
+        <tr class="border-b border-border">
+            <th class="text-left py-3 px-4 font-semibold text-sm">Customer</th>
+            <th class="text-left py-3 px-4 font-semibold text-sm">Contact</th>
+            <th class="text-left py-3 px-4 font-semibold text-sm">Company</th>
+            <th class="text-left py-3 px-4 font-semibold text-sm">Status</th>
+            <th class="text-left py-3 px-4 font-semibold text-sm">Last Contact</th>
+            <th class="text-right py-3 px-4 font-semibold text-sm">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for customer in customers %}
+        <tr class="customer-row border-b border-border hover:bg-surface transition-colors" data-customer-id="{{ customer.id }}">
+            <td class="py-4 px-4">
+                <div class="customer-cell flex items-center gap-3">
+                    <div class="customer-avatar-sm w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-sm">
+                        {{ customer.full_name|slice:":2"|upper|default:"CU" }}
+                    </div>
+                    <div>
+                        <div class="customer-name-sm font-semibold text-primary">
+                            {{ customer.full_name|default:"No Name" }}
+                        </div>
+                        <div class="customer-email-sm text-xs text-secondary">
+                            {{ customer.email|default:"No email" }}
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td class="py-4 px-4">
+                {% if customer.phone %}
+                <a href="tel:{{ customer.phone }}" class="text-secondary hover:text-primary">
+                    {{ customer.phone }}
+                </a>
+                {% else %}
+                <span class="text-tertiary">—</span>
+                {% endif %}
+            </td>
+            <td class="py-4 px-4">
+                {% if customer.company %}
+                <span class="text-primary">{{ customer.company.full_name }}</span>
+                {% else %}
+                <span class="text-tertiary">—</span>
+                {% endif %}
+            </td>
+            <td class="py-4 px-4">
+                {% if customer.company.active %}
+                <span class="status-badge status-active text-xs px-2 py-1 rounded-full bg-success-light text-success">
+                    Active
+                </span>
+                {% else %}
+                <span class="status-badge status-inactive text-xs px-2 py-1 rounded-full bg-gray-200 text-gray-600">
+                    Inactive
+                </span>
+                {% endif %}
+            </td>
+            <td class="py-4 px-4 text-sm text-secondary">
+                {% if customer.was_in_touch %}
+                    {{ customer.was_in_touch|timesince }} ago
+                {% else %}
+                    Never
+                {% endif %}
+            </td>
+            <td class="py-4 px-4">
+                <div class="table-actions flex justify-end gap-2">
+                    <a href="{% url 'customer_detail' customer.id %}" class="btn-icon" title="View">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </a>
+                    {% if customer.email %}
+                    <a href="mailto:{{ customer.email }}" class="btn-icon" title="Email">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'customer_update' customer.id %}" class="btn-icon" title="Edit">
+                        <i data-lucide="edit" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- Mobile Card View -->
+<div class="mobile-card-view">
+    {% for customer in customers %}
+    <div class="mobile-table-card card mb-4">
+        <div class="flex items-center gap-4 mb-4">
+            <div class="customer-avatar-sm w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-semibold">
+                {{ customer.full_name|slice:":2"|upper|default:"CU" }}
+            </div>
+            <div class="flex-1">
+                <div class="font-semibold text-lg">{{ customer.full_name|default:"No Name" }}</div>
+                <div class="text-sm text-secondary">{{ customer.email|default:"No email" }}</div>
+            </div>
+        </div>
+        
+        <div class="card-row">
+            <span class="card-label">Company</span>
+            <span class="card-value">
+                {% if customer.company %}{{ customer.company.full_name }}{% else %}—{% endif %}
+            </span>
+        </div>
+        <div class="card-row">
+            <span class="card-label">Phone</span>
+            <span class="card-value">
+                {% if customer.phone %}<a href="tel:{{ customer.phone }}">{{ customer.phone }}</a>{% else %}—{% endif %}
+            </span>
+        </div>
+        <div class="card-row">
+            <span class="card-label">Status</span>
+            <span class="card-value">
+                {% if customer.company.active %}
+                <span class="status-badge status-active text-xs px-2 py-1 rounded-full bg-success-light text-success">
+                    Active
+                </span>
+                {% else %}
+                <span class="status-badge status-inactive text-xs px-2 py-1 rounded-full bg-gray-200 text-gray-600">
+                    Inactive
+                </span>
+                {% endif %}
+            </span>
+        </div>
+        <div class="card-row">
+            <span class="card-label">Last Contact</span>
+            <span class="card-value">
+                {% if customer.was_in_touch %}
+                    {{ customer.was_in_touch|timesince }} ago
+                {% else %}
+                    Never
+                {% endif %}
+            </span>
+        </div>
+        
+        <div class="card-actions flex gap-2 mt-4">
+            <a href="{% url 'customer_detail' customer.id %}" class="btn-sm btn flex-1 text-center">View</a>
+            {% if customer.email %}
+            <a href="mailto:{{ customer.email }}" class="btn-sm btn-secondary flex-1 text-center">Email</a>
+            {% endif %}
+            <a href="{% url 'customer_update' customer.id %}" class="btn-sm btn-secondary flex-1 text-center">Edit</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state text-center py-12">
+    <div class="empty-state-icon text-6xl mb-4">🔍</div>
+    <h3 class="empty-state-title text-xl font-semibold mb-2">No customers found</h3>
+    <p class="empty-state-text text-secondary mb-6">Try adjusting your filters or search terms</p>
+</div>
+{% endif %}
+

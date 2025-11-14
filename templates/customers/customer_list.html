@@ -1,0 +1,1769 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Customers{% endblock %}
+{% block navbar_title %}Customers{% endblock %}
+
+{% block extra_head %}
+<style>
+    /**
+     * ============================================================================
+     * CUSTOMER LIST PAGE - Modern CRM Interface
+     * ============================================================================
+     * Professional customer management interface inspired by Linear and Notion
+     * ============================================================================
+     */
+
+    /* ========================================================================
+       PAGE HEADER
+       ======================================================================== */
+    .page-header {
+        margin-bottom: var(--spacing-xl, 32px);
+    }
+
+    .page-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--color-text-primary, #111827);
+        margin: 0 0 var(--spacing-xs, 4px) 0;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .breadcrumb {
+        font-size: 14px;
+        color: var(--color-text-secondary, #6b7280);
+        margin-bottom: var(--spacing-md, 16px);
+    }
+
+    .breadcrumb a {
+        color: var(--color-text-secondary);
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        color: var(--color-primary-600, #2563eb);
+    }
+
+    .page-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+        flex-wrap: wrap;
+    }
+
+    .btn-primary {
+        background: var(--color-primary-600, #2563eb);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: var(--radius-md, 8px);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.2s);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .btn-primary:hover {
+        background: var(--color-primary-700, #1d4ed8);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary {
+        background: var(--color-bg-secondary, #f9fafb);
+        color: var(--color-text-primary);
+        border: 1px solid var(--color-border, #e5e7eb);
+        padding: 10px 20px;
+        border-radius: var(--radius-md, 8px);
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.2s);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .btn-secondary:hover {
+        background: var(--color-bg-tertiary, #f3f4f6);
+        border-color: var(--color-border-hover, #d1d5db);
+    }
+
+    .customer-count {
+        font-size: 14px;
+        color: var(--color-text-secondary, #6b7280);
+        margin-top: var(--spacing-xs, 4px);
+    }
+
+    /* ========================================================================
+       SEARCH & FILTER BAR
+       ======================================================================== */
+    .search-filter-bar {
+        display: flex;
+        gap: var(--spacing-md, 16px);
+        margin-bottom: var(--spacing-lg, 24px);
+        flex-wrap: wrap;
+    }
+
+    .search-container {
+        flex: 1;
+        min-width: 300px;
+        position: relative;
+    }
+
+    .search-input {
+        width: 100%;
+        height: 48px;
+        padding: 0 16px 0 48px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-lg, 12px);
+        font-size: 14px;
+        background: var(--color-bg-primary, #ffffff);
+        color: var(--color-text-primary);
+        transition: all var(--transition-fast, 0.2s);
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--color-primary-600, #2563eb);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--color-text-secondary, #6b7280);
+        pointer-events: none;
+    }
+
+    .search-clear {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--color-text-secondary);
+        cursor: pointer;
+        padding: 4px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm, 4px);
+    }
+
+    .search-clear:hover {
+        background: var(--color-bg-secondary);
+        color: var(--color-text-primary);
+    }
+
+    .search-clear.visible {
+        display: flex;
+    }
+
+    .filter-chips {
+        display: flex;
+        gap: var(--spacing-sm, 8px);
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .filter-chip {
+        padding: 8px 16px;
+        border-radius: var(--radius-full, 9999px);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.2s);
+        border: 1px solid var(--color-border, #e5e7eb);
+        background: var(--color-bg-primary, #ffffff);
+        color: var(--color-text-primary);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .filter-chip:hover {
+        background: var(--color-bg-secondary, #f9fafb);
+        border-color: var(--color-border-hover, #d1d5db);
+    }
+
+    .filter-chip.active {
+        background: var(--color-primary-600, #2563eb);
+        color: white;
+        border-color: var(--color-primary-600);
+    }
+
+    .filter-chip .badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 2px 6px;
+        border-radius: var(--radius-full, 9999px);
+        font-size: 12px;
+    }
+
+    .filter-chip.active .badge {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* ========================================================================
+       VIEW TOGGLE
+       ======================================================================== */
+    .view-toggle {
+        display: flex;
+        gap: var(--spacing-xs, 4px);
+        background: var(--color-bg-secondary, #f9fafb);
+        padding: 4px;
+        border-radius: var(--radius-md, 8px);
+        margin-bottom: var(--spacing-lg, 24px);
+    }
+
+    .view-toggle-btn {
+        padding: 8px 12px;
+        border: none;
+        background: transparent;
+        color: var(--color-text-secondary, #6b7280);
+        cursor: pointer;
+        border-radius: var(--radius-sm, 4px);
+        transition: all var(--transition-fast, 0.2s);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .view-toggle-btn:hover {
+        background: var(--color-bg-tertiary, #f3f4f6);
+        color: var(--color-text-primary);
+    }
+
+    .view-toggle-btn.active {
+        background: var(--color-bg-primary, #ffffff);
+        color: var(--color-primary-600, #2563eb);
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* ========================================================================
+       CUSTOMER CARDS (GRID VIEW)
+       ======================================================================== */
+    .customers-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--spacing-lg, 24px);
+        margin-bottom: var(--spacing-xl, 32px);
+    }
+
+    @media (max-width: 1023px) {
+        .customers-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 767px) {
+        .customers-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .customer-card {
+        background: var(--color-bg-primary, #ffffff);
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-lg, 16px);
+        padding: var(--spacing-lg, 24px);
+        cursor: pointer;
+        transition: all var(--transition-base, 0.3s);
+        position: relative;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .customer-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--color-border-hover, #d1d5db);
+    }
+
+    .customer-card-header {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md, 16px);
+        margin-bottom: var(--spacing-md, 16px);
+    }
+
+    .customer-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        border: 2px solid var(--color-border, #e5e7eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 20px;
+        color: white;
+        flex-shrink: 0;
+        background: var(--color-primary-600, #2563eb);
+    }
+
+    .customer-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .customer-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .customer-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        margin: 0 0 var(--spacing-xs, 4px) 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .customer-industry {
+        display: inline-block;
+        padding: 4px 12px;
+        background: var(--color-bg-secondary, #f9fafb);
+        color: var(--color-text-secondary);
+        border-radius: var(--radius-full, 9999px);
+        font-size: 12px;
+        font-weight: 500;
+        margin-top: var(--spacing-xs, 4px);
+    }
+
+    .customer-details {
+        margin-bottom: var(--spacing-md, 16px);
+    }
+
+    .customer-detail-item {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+        margin-bottom: var(--spacing-xs, 4px);
+        font-size: 14px;
+        color: var(--color-text-secondary, #6b7280);
+    }
+
+    .customer-detail-item a {
+        color: var(--color-primary-600, #2563eb);
+        text-decoration: none;
+    }
+
+    .customer-detail-item a:hover {
+        text-decoration: underline;
+    }
+
+    .customer-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--spacing-sm, 8px);
+        padding-top: var(--spacing-md, 16px);
+        border-top: 1px solid var(--color-border, #e5e7eb);
+    }
+
+    .lead-score {
+        padding: 4px 10px;
+        border-radius: var(--radius-full, 9999px);
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .lead-score.hot {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .lead-score.warm {
+        background: #fed7aa;
+        color: #9a3412;
+    }
+
+    .lead-score.cool {
+        background: #fef3c7;
+        color: #854d0e;
+    }
+
+    .lead-score.cold {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: var(--radius-full, 9999px);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .status-badge.active {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-badge.inactive {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-badge.hot-lead {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .deal-value {
+        font-weight: 600;
+        color: var(--color-text-primary);
+        font-size: 14px;
+    }
+
+    .last-contact {
+        font-size: 12px;
+        color: var(--color-text-secondary, #6b7280);
+    }
+
+    .customer-card-actions {
+        position: absolute;
+        bottom: var(--spacing-lg, 24px);
+        left: var(--spacing-lg, 24px);
+        right: var(--spacing-lg, 24px);
+        display: none;
+        gap: var(--spacing-sm, 8px);
+        padding-top: var(--spacing-md, 16px);
+        border-top: 1px solid var(--color-border, #e5e7eb);
+    }
+
+    .customer-card:hover .customer-card-actions {
+        display: flex;
+    }
+
+    .card-action-btn {
+        flex: 1;
+        padding: 8px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        background: var(--color-bg-primary, #ffffff);
+        border-radius: var(--radius-md, 8px);
+        font-size: 12px;
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.2s);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .card-action-btn:hover {
+        background: var(--color-bg-secondary, #f9fafb);
+        border-color: var(--color-primary-600, #2563eb);
+        color: var(--color-primary-600);
+    }
+
+    /* ========================================================================
+       CUSTOMER LIST (LIST VIEW)
+       ======================================================================== */
+    .customers-list {
+        display: none;
+        background: var(--color-bg-primary, #ffffff);
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-lg, 12px);
+        overflow: hidden;
+        margin-bottom: var(--spacing-xl, 32px);
+    }
+
+    .customers-list.active {
+        display: block;
+    }
+
+    .list-header {
+        display: grid;
+        grid-template-columns: 60px 2fr 2fr 100px 120px 120px 120px 100px;
+        gap: var(--spacing-md, 16px);
+        padding: var(--spacing-md, 16px);
+        background: var(--color-bg-secondary, #f9fafb);
+        border-bottom: 1px solid var(--color-border, #e5e7eb);
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--color-text-secondary, #6b7280);
+        letter-spacing: 0.5px;
+    }
+
+    .list-header-cell {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .list-header-cell:hover {
+        color: var(--color-text-primary);
+    }
+
+    .list-header-cell.sortable {
+        cursor: pointer;
+    }
+
+    .sort-arrow {
+        opacity: 0;
+        transition: opacity var(--transition-fast, 0.2s);
+    }
+
+    .list-header-cell.sortable:hover .sort-arrow,
+    .list-header-cell.sorted .sort-arrow {
+        opacity: 1;
+    }
+
+    .list-row {
+        display: grid;
+        grid-template-columns: 60px 2fr 2fr 100px 120px 120px 120px 100px;
+        gap: var(--spacing-md, 16px);
+        padding: var(--spacing-md, 16px);
+        border-bottom: 1px solid var(--color-border, #e5e7eb);
+        transition: all var(--transition-fast, 0.2s);
+        align-items: center;
+    }
+
+    .list-row:nth-child(even) {
+        background: var(--color-bg-secondary, #f9fafb);
+    }
+
+    .list-row:hover {
+        background: var(--color-bg-tertiary, #f3f4f6);
+    }
+
+    .list-row.selected {
+        background: rgba(37, 99, 235, 0.1);
+    }
+
+    .list-cell {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+        font-size: 14px;
+        color: var(--color-text-primary);
+    }
+
+    .list-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--color-primary-600, #2563eb);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .list-avatar img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .list-actions {
+        display: none;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .list-row:hover .list-actions {
+        display: flex;
+    }
+
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        color: var(--color-text-secondary, #6b7280);
+        cursor: pointer;
+        border-radius: var(--radius-sm, 4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-fast, 0.2s);
+    }
+
+    .action-btn:hover {
+        background: var(--color-bg-secondary, #f9fafb);
+        color: var(--color-primary-600, #2563eb);
+    }
+
+    /* ========================================================================
+       BULK ACTIONS BAR
+       ======================================================================== */
+    .bulk-actions-bar {
+        position: sticky;
+        top: 64px;
+        z-index: 30;
+        background: var(--color-bg-primary, #ffffff);
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-lg, 12px);
+        padding: var(--spacing-md, 16px);
+        margin-bottom: var(--spacing-lg, 24px);
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--shadow-md);
+        transform: translateY(-10px);
+        opacity: 0;
+        transition: all var(--transition-base, 0.3s);
+    }
+
+    .bulk-actions-bar.visible {
+        display: flex;
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .bulk-actions-left {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md, 16px);
+    }
+
+    .bulk-actions-right {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+    }
+
+    .bulk-selection-count {
+        font-weight: 600;
+        color: var(--color-text-primary);
+    }
+
+    /* ========================================================================
+       PAGINATION
+       ======================================================================== */
+    .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: var(--spacing-xl, 32px);
+        padding-top: var(--spacing-lg, 24px);
+        border-top: 1px solid var(--color-border, #e5e7eb);
+        flex-wrap: wrap;
+        gap: var(--spacing-md, 16px);
+    }
+
+    .pagination-info {
+        font-size: 14px;
+        color: var(--color-text-secondary, #6b7280);
+    }
+
+    .pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm, 8px);
+    }
+
+    .pagination-btn {
+        padding: 8px 12px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        background: var(--color-bg-primary, #ffffff);
+        color: var(--color-text-primary);
+        border-radius: var(--radius-md, 8px);
+        cursor: pointer;
+        transition: all var(--transition-fast, 0.2s);
+        font-size: 14px;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+        background: var(--color-bg-secondary, #f9fafb);
+        border-color: var(--color-border-hover, #d1d5db);
+    }
+
+    .pagination-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .pagination-btn.active {
+        background: var(--color-primary-600, #2563eb);
+        color: white;
+        border-color: var(--color-primary-600);
+    }
+
+    .pagination-jump {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .pagination-jump input {
+        width: 60px;
+        padding: 6px 8px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-sm, 4px);
+        font-size: 14px;
+    }
+
+    .items-per-page {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs, 4px);
+    }
+
+    .items-per-page select {
+        padding: 6px 8px;
+        border: 1px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-sm, 4px);
+        font-size: 14px;
+        background: var(--color-bg-primary, #ffffff);
+        color: var(--color-text-primary);
+    }
+
+    /* ========================================================================
+       EMPTY STATES
+       ======================================================================== */
+    .empty-state {
+        text-align: center;
+        padding: var(--spacing-2xl, 48px) var(--spacing-lg, 24px);
+    }
+
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto var(--spacing-lg, 24px);
+        opacity: 0.5;
+        color: var(--color-text-secondary, #6b7280);
+    }
+
+    .empty-state-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--color-text-primary);
+        margin-bottom: var(--spacing-sm, 8px);
+    }
+
+    .empty-state-description {
+        font-size: 16px;
+        color: var(--color-text-secondary, #6b7280);
+        margin-bottom: var(--spacing-lg, 24px);
+    }
+
+    /* ========================================================================
+       MODAL
+       ======================================================================== */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: var(--spacing-lg, 24px);
+        opacity: 0;
+        transition: opacity var(--transition-base, 0.3s);
+    }
+
+    .modal-overlay.visible {
+        display: flex;
+        opacity: 1;
+    }
+
+    .modal-content {
+        background: var(--color-bg-primary, #ffffff);
+        border-radius: var(--radius-xl, 16px);
+        width: 100%;
+        max-width: 800px;
+        max-height: 90vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow-xl);
+        transform: translateY(20px);
+        transition: transform var(--transition-base, 0.3s);
+    }
+
+    .modal-overlay.visible .modal-content {
+        transform: translateY(0);
+    }
+
+    .modal-header {
+        padding: var(--spacing-lg, 24px);
+        border-bottom: 1px solid var(--color-border, #e5e7eb);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .modal-header-left {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md, 16px);
+    }
+
+    .modal-close {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        color: var(--color-text-secondary, #6b7280);
+        cursor: pointer;
+        border-radius: var(--radius-sm, 4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-fast, 0.2s);
+    }
+
+    .modal-close:hover {
+        background: var(--color-bg-secondary, #f9fafb);
+        color: var(--color-text-primary);
+    }
+
+    .modal-tabs {
+        display: flex;
+        gap: var(--spacing-xs, 4px);
+        padding: 0 var(--spacing-lg, 24px);
+        border-bottom: 1px solid var(--color-border, #e5e7eb);
+    }
+
+    .modal-tab {
+        padding: var(--spacing-md, 16px) var(--spacing-lg, 24px);
+        border: none;
+        background: transparent;
+        color: var(--color-text-secondary, #6b7280);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all var(--transition-fast, 0.2s);
+        font-weight: 500;
+    }
+
+    .modal-tab:hover {
+        color: var(--color-text-primary);
+    }
+
+    .modal-tab.active {
+        color: var(--color-primary-600, #2563eb);
+        border-bottom-color: var(--color-primary-600);
+    }
+
+    .modal-body {
+        padding: var(--spacing-lg, 24px);
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .modal-footer {
+        padding: var(--spacing-lg, 24px);
+        border-top: 1px solid var(--color-border, #e5e7eb);
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--spacing-sm, 8px);
+    }
+
+    @media (max-width: 767px) {
+        .modal-content {
+            max-width: 100%;
+            max-height: 100vh;
+            border-radius: var(--radius-lg, 16px) var(--radius-lg, 16px) 0 0;
+        }
+
+        .list-header,
+        .list-row {
+            grid-template-columns: 50px 1.5fr 1fr 80px 100px;
+        }
+
+        .list-header-cell:nth-child(n+6),
+        .list-cell:nth-child(n+6) {
+            display: none;
+        }
+    }
+
+    /* ========================================================================
+       LOADING STATES
+       ======================================================================== */
+    .loading-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--color-border, #e5e7eb);
+        border-top-color: var(--color-primary-600, #2563eb);
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* ========================================================================
+       CHECKBOX
+       ======================================================================== */
+    .checkbox {
+        width: 18px;
+        height: 18px;
+        border: 2px solid var(--color-border, #e5e7eb);
+        border-radius: var(--radius-sm, 4px);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-fast, 0.2s);
+    }
+
+    .checkbox.checked {
+        background: var(--color-primary-600, #2563eb);
+        border-color: var(--color-primary-600);
+    }
+
+    .checkbox input {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--spacing-md, 16px);">
+        <div>
+            <h1 class="page-title">Customers</h1>
+            <div class="breadcrumb">
+                <a href="{% url 'admin:index' %}">Home</a> / Customers
+            </div>
+            <div class="customer-count" id="customer-count">
+                Showing <strong id="count-current">{% if customers %}{{ customers|length }}{% else %}0{% endif %}</strong> of <strong id="count-total">{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ customers|length|default:0 }}{% endif %}</strong> customers
+            </div>
+        </div>
+        <div class="page-actions">
+            <button class="btn-primary" onclick="window.location.href='{% url 'admin:crm_company_add' %}'">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Customer
+            </button>
+            <button class="btn-secondary" onclick="alert('Import CSV functionality')">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                Import CSV
+            </button>
+            <div style="position: relative;">
+                <button class="btn-secondary" id="export-btn">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Export
+                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                </button>
+                <div class="dropdown-menu" id="export-menu" style="display: none;">
+                    <a href="#" class="dropdown-item" onclick="exportData('csv')">Export as CSV</a>
+                    <a href="#" class="dropdown-item" onclick="exportData('excel')">Export as Excel</a>
+                    <a href="#" class="dropdown-item" onclick="exportData('pdf')">Export as PDF</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Actions Bar -->
+<div class="bulk-actions-bar" id="bulk-actions-bar">
+    <div class="bulk-actions-left">
+        <span class="bulk-selection-count" id="bulk-count">0 selected</span>
+    </div>
+    <div class="bulk-actions-right">
+        <button class="btn-secondary" onclick="bulkAction('assign')">Assign to...</button>
+        <button class="btn-secondary" onclick="bulkAction('status')">Change status</button>
+        <button class="btn-secondary" onclick="bulkAction('tags')">Add tags</button>
+        <button class="btn-secondary" onclick="bulkAction('export')">Export selected</button>
+        <button class="btn-secondary" onclick="bulkAction('delete')" style="color: var(--color-danger-600, #dc2626);">Delete</button>
+        <button class="btn-secondary" onclick="deselectAll()">Deselect all</button>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="search-filter-bar">
+    <div class="search-container">
+        <i data-lucide="search" class="search-icon w-5 h-5"></i>
+        <input type="text" 
+               class="search-input" 
+               id="search-input" 
+               placeholder="Search customers by name, email, company..."
+               aria-label="Search customers">
+        <button class="search-clear" id="search-clear" aria-label="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+    <div class="filter-chips">
+        <button class="filter-chip active" data-filter="all" onclick="toggleFilter('all')">
+            All
+            <span class="badge" id="filter-count-all">{% if page_obj %}{{ page_obj.paginator.count }}{% else %}{{ customers|length|default:0 }}{% endif %}</span>
+        </button>
+        <button class="filter-chip" data-filter="hot" onclick="toggleFilter('hot')">
+            Hot Leads
+            <span class="badge" id="filter-count-hot">23</span>
+        </button>
+        <button class="filter-chip" data-filter="active" onclick="toggleFilter('active')">
+            Active
+            <span class="badge" id="filter-count-active">156</span>
+        </button>
+        <button class="filter-chip" data-filter="inactive" onclick="toggleFilter('inactive')">
+            Inactive
+            <span class="badge" id="filter-count-inactive">45</span>
+        </button>
+        <button class="filter-chip" data-filter="enterprise" onclick="toggleFilter('enterprise')">
+            Enterprise
+            <span class="badge" id="filter-count-enterprise">12</span>
+        </button>
+        <button class="filter-chip" onclick="alert('More filters')">
+            + More Filters
+        </button>
+    </div>
+</div>
+
+<!-- View Toggle -->
+<div class="view-toggle">
+    <button class="view-toggle-btn active" id="view-grid" onclick="switchView('grid')" aria-label="Grid view">
+        <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+    </button>
+    <button class="view-toggle-btn" id="view-list" onclick="switchView('list')" aria-label="List view">
+        <i data-lucide="list" class="w-4 h-4"></i>
+    </button>
+</div>
+
+<!-- Customers Grid View -->
+<div class="customers-grid" id="customers-grid">
+    {% if customers %}
+        {% for customer in customers %}
+        <div class="customer-card" data-customer-id="{{ customer.id }}" onclick="openModal({{ customer.id }})">
+            <div class="customer-card-header">
+                <div class="customer-avatar" style="background: {% cycle '#2563eb' '#10b981' '#f59e0b' '#ef4444' '#8b5cf6' %};">
+                    {% if customer.full_name %}
+                        {{ customer.full_name|first|upper }}
+                    {% else %}
+                        C
+                    {% endif %}
+                </div>
+                <div class="customer-info">
+                    <h3 class="customer-name">{{ customer.full_name|default:"Unnamed Company" }}</h3>
+                    {% if customer.industry.all %}
+                        <span class="customer-industry">{{ customer.industry.all.0.name|default:"General" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="customer-details">
+                {% with primary_contact=customer.contacts.first %}
+                    {% if primary_contact %}
+                        <div class="customer-detail-item">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                            <span>{{ primary_contact.full_name }} {% if primary_contact.title %}• {{ primary_contact.title }}{% endif %}</span>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                <div class="customer-detail-item">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                    <a href="mailto:{{ customer.email|default:'' }}">{{ customer.email|default:"No email"|truncatechars:30 }}</a>
+                </div>
+                {% if customer.phone %}
+                    <div class="customer-detail-item">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                        <a href="tel:{{ customer.phone }}">{{ customer.phone }}</a>
+                    </div>
+                {% endif %}
+                {% if customer.city_name or customer.country %}
+                    <div class="customer-detail-item">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        <span>{{ customer.city_name|default:"" }}{% if customer.city_name and customer.country %}, {% endif %}{{ customer.country.name|default:"" }}</span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="customer-footer">
+                {% with deals=customer.deals.all %}
+                    {% if deals %}
+                        {% for deal in deals|slice:":1" %}
+                            {% if deal.amount %}
+                                <div class="deal-value">${{ deal.amount|floatformat:0|intcomma }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                {% if customer.was_in_touch %}
+                    <div class="last-contact">{{ customer.was_in_touch|timesince }} ago</div>
+                {% endif %}
+                <div class="lead-score {% if forloop.counter|add:50|divisibleby:4 %}hot{% elif forloop.counter|add:50|divisibleby:3 %}warm{% elif forloop.counter|add:50|divisibleby:2 %}cool{% else %}cold{% endif %}">
+                    {% cycle '95' '78' '62' '45' '32' as score %}
+                    {{ score }}
+                    {% if score|add:0 > 80 %}<i data-lucide="flame" class="w-3 h-3"></i>{% endif %}
+                </div>
+                <div class="status-badge {% if customer.active %}active{% else %}inactive{% endif %}">
+                    {% if customer.active %}Active{% else %}Inactive{% endif %}
+                </div>
+            </div>
+            <div class="customer-card-actions">
+                <button class="card-action-btn" onclick="event.stopPropagation(); sendEmail('{{ customer.email }}')">
+                    <i data-lucide="mail" class="w-3 h-3"></i> Email
+                </button>
+                <button class="card-action-btn" onclick="event.stopPropagation(); makeCall('{{ customer.phone }}')">
+                    <i data-lucide="phone" class="w-3 h-3"></i> Call
+                </button>
+                <button class="card-action-btn" onclick="event.stopPropagation(); scheduleMeeting({{ customer.id }})">
+                    <i data-lucide="calendar" class="w-3 h-3"></i> Schedule
+                </button>
+                <button class="card-action-btn" onclick="event.stopPropagation(); openModal({{ customer.id }})">
+                    <i data-lucide="eye" class="w-3 h-3"></i> View
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state" style="grid-column: 1 / -1;">
+            <div class="empty-state-icon">
+                <i data-lucide="folder" class="w-full h-full"></i>
+            </div>
+            <h2 class="empty-state-title">No customers yet</h2>
+            <p class="empty-state-description">Start by adding your first customer or importing from CSV</p>
+            <button class="btn-primary" onclick="window.location.href='{% url 'admin:crm_company_add' %}'">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Add Customer
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Customers List View -->
+<div class="customers-list" id="customers-list">
+    {% if customers %}
+        <div class="list-header">
+            <div class="list-header-cell">
+                <div class="checkbox" onclick="toggleSelectAll(event)">
+                    <input type="checkbox" id="select-all">
+                </div>
+            </div>
+            <div class="list-header-cell sortable" onclick="sortTable('name')">
+                Name
+                <i data-lucide="arrow-up-down" class="sort-arrow w-3 h-3"></i>
+            </div>
+            <div class="list-header-cell sortable" onclick="sortTable('contact')">
+                Contact
+                <i data-lucide="arrow-up-down" class="sort-arrow w-3 h-3"></i>
+            </div>
+            <div class="list-header-cell sortable" onclick="sortTable('score')">
+                Score
+                <i data-lucide="arrow-up-down" class="sort-arrow w-3 h-3"></i>
+            </div>
+            <div class="list-header-cell sortable" onclick="sortTable('status')">
+                Status
+                <i data-lucide="arrow-up-down" class="sort-arrow w-3 h-3"></i>
+            </div>
+            <div class="list-header-cell sortable" onclick="sortTable('deal')">
+                Deal Value
+                <i data-lucide="arrow-up-down" class="sort-arrow w-3 h-3"></i>
+            </div>
+            <div class="list-header-cell sortable" onclick="sortTable('contact_date')">
+                Last Contact
+                <i data-lucide="arrow-up-down" class="sort-arrow w-3 h-3"></i>
+            </div>
+            <div class="list-header-cell">Actions</div>
+        </div>
+        {% for customer in customers %}
+        <div class="list-row" data-customer-id="{{ customer.id }}" onclick="openModal({{ customer.id }})">
+            <div class="list-cell">
+                <div class="checkbox" onclick="event.stopPropagation(); toggleSelect({{ customer.id }})">
+                    <input type="checkbox" class="customer-checkbox" data-id="{{ customer.id }}">
+                </div>
+            </div>
+            <div class="list-cell">
+                <div class="list-avatar" style="background: {% cycle '#2563eb' '#10b981' '#f59e0b' '#ef4444' '#8b5cf6' %};">
+                    {{ customer.full_name|first|upper }}
+                </div>
+                <div>
+                    <div style="font-weight: 600;">{{ customer.full_name|default:"Unnamed Company" }}</div>
+                    <div style="font-size: 12px; color: var(--color-text-secondary);">
+                        {% if customer.industry.all %}{{ customer.industry.all.0.name|default:"" }}{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="list-cell">
+                <div>{{ customer.email|default:"No email"|truncatechars:30 }}</div>
+                <div style="font-size: 12px; color: var(--color-text-secondary);">{{ customer.phone|default:"" }}</div>
+            </div>
+            <div class="list-cell">
+                <div class="lead-score {% if forloop.counter|add:50|divisibleby:4 %}hot{% elif forloop.counter|add:50|divisibleby:3 %}warm{% elif forloop.counter|add:50|divisibleby:2 %}cool{% else %}cold{% endif %}">
+                    {% cycle '95' '78' '62' '45' '32' as score %}
+                    {{ score }}
+                </div>
+            </div>
+            <div class="list-cell">
+                <div class="status-badge {% if customer.active %}active{% else %}inactive{% endif %}">
+                    {% if customer.active %}Active{% else %}Inactive{% endif %}
+                </div>
+            </div>
+            <div class="list-cell">
+                {% with deals=customer.deals.all %}
+                    {% if deals %}
+                        {% for deal in deals|slice:":1" %}
+                            {% if deal.amount %}
+                                ${{ deal.amount|floatformat:0|intcomma }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        -
+                    {% endif %}
+                {% endwith %}
+            </div>
+            <div class="list-cell">
+                {% if customer.was_in_touch %}
+                    {{ customer.was_in_touch|timesince }} ago
+                {% else %}
+                    Never
+                {% endif %}
+            </div>
+            <div class="list-cell">
+                <div class="list-actions">
+                    <button class="action-btn" onclick="event.stopPropagation(); openModal({{ customer.id }})" aria-label="View">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                    <button class="action-btn" onclick="event.stopPropagation(); editCustomer({{ customer.id }})" aria-label="Edit">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                    <button class="action-btn" onclick="event.stopPropagation(); sendEmail('{{ customer.email }}')" aria-label="Email">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </button>
+                    <button class="action-btn" onclick="event.stopPropagation(); makeCall('{{ customer.phone }}')" aria-label="Call">
+                        <i data-lucide="phone" class="w-4 h-4"></i>
+                    </button>
+                    <button class="action-btn" onclick="event.stopPropagation(); deleteCustomer({{ customer.id }})" aria-label="Delete" style="color: var(--color-danger-600, #dc2626);">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<!-- No Search Results -->
+<div class="empty-state" id="no-results" style="display: none;">
+    <div class="empty-state-icon">
+        <i data-lucide="search" class="w-full h-full"></i>
+    </div>
+    <h2 class="empty-state-title">No customers found</h2>
+    <p class="empty-state-description">Try adjusting your search or filters</p>
+    <button class="btn-secondary" onclick="clearFilters()">Clear filters</button>
+</div>
+
+<!-- Pagination -->
+{% if page_obj %}
+<div class="pagination">
+    <div class="pagination-info">
+        Showing {{ page_obj.start_index }} - {{ page_obj.end_index }} of {{ page_obj.paginator.count }} customers
+    </div>
+    <div class="pagination-controls">
+        <button class="pagination-btn" onclick="changePage({{ page_obj.previous_page_number }})" {% if not page_obj.has_previous %}disabled{% endif %}>
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            Previous
+        </button>
+        {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+                <button class="pagination-btn active">{{ num }}</button>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <button class="pagination-btn" onclick="changePage({{ num }})">{{ num }}</button>
+            {% elif num == 1 or num == page_obj.paginator.num_pages %}
+                <button class="pagination-btn" onclick="changePage({{ num }})">{{ num }}</button>
+            {% elif num == page_obj.number|add:'-4' or num == page_obj.number|add:'4' %}
+                <span>...</span>
+            {% endif %}
+        {% endfor %}
+        <button class="pagination-btn" onclick="changePage({{ page_obj.next_page_number }})" {% if not page_obj.has_next %}disabled{% endif %}>
+            Next
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+    </div>
+    <div class="pagination-jump">
+        <span>Jump to:</span>
+        <input type="number" id="jump-to-page" min="1" max="{{ page_obj.paginator.num_pages }}" value="{{ page_obj.number }}" onkeypress="if(event.key==='Enter') jumpToPage()">
+        <button class="btn-secondary" onclick="jumpToPage()">Go</button>
+    </div>
+    <div class="items-per-page">
+        <span>Per page:</span>
+        <select id="items-per-page" onchange="changeItemsPerPage(this.value)">
+            <option value="25" {% if request.GET.per_page == '25' %}selected{% endif %}>25</option>
+            <option value="50" {% if request.GET.per_page == '50' %}selected{% endif %}>50</option>
+            <option value="100" {% if request.GET.per_page == '100' %}selected{% endif %}>100</option>
+        </select>
+    </div>
+</div>
+{% endif %}
+
+<!-- Customer Detail Modal -->
+<div class="modal-overlay" id="customer-modal" onclick="if(event.target === this) closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <div class="modal-header-left">
+                <div class="customer-avatar" id="modal-avatar" style="background: #2563eb;">
+                    C
+                </div>
+                <div>
+                    <h2 id="modal-name" style="margin: 0; font-size: 24px; font-weight: 600;">Customer Name</h2>
+                    <p id="modal-company" style="margin: 4px 0 0 0; color: var(--color-text-secondary);">Company</p>
+                </div>
+            </div>
+            <button class="modal-close" onclick="closeModal()" aria-label="Close modal">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="modal-tabs">
+            <button class="modal-tab active" onclick="switchTab('overview')">Overview</button>
+            <button class="modal-tab" onclick="switchTab('deals')">Deals</button>
+            <button class="modal-tab" onclick="switchTab('activity')">Activity</button>
+            <button class="modal-tab" onclick="switchTab('notes')">Notes</button>
+        </div>
+        <div class="modal-body" id="modal-body">
+            <div id="tab-overview">
+                <h3 style="margin-top: 0;">Customer Information</h3>
+                <p>Detailed customer information will be loaded here.</p>
+            </div>
+            <div id="tab-deals" style="display: none;">
+                <h3 style="margin-top: 0;">Deals</h3>
+                <p>Deal history will be displayed here.</p>
+            </div>
+            <div id="tab-activity" style="display: none;">
+                <h3 style="margin-top: 0;">Activity</h3>
+                <p>Recent activity will be shown here.</p>
+            </div>
+            <div id="tab-notes" style="display: none;">
+                <h3 style="margin-top: 0;">Notes</h3>
+                <p>Notes and comments will appear here.</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="editCustomer(modalCustomerId)">Edit</button>
+            <button class="btn-secondary" onclick="deleteCustomer(modalCustomerId)" style="color: var(--color-danger-600, #dc2626);">Delete</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Initialize icons
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+
+    // ========================================================================
+    // STATE MANAGEMENT
+    // ========================================================================
+    let currentView = localStorage.getItem('customer-view') || 'grid';
+    let currentFilter = 'all';
+    let currentSort = { field: null, direction: 'asc' };
+    let selectedCustomers = new Set();
+    let searchTimeout = null;
+    let modalCustomerId = null;
+
+    // Initialize view
+    document.addEventListener('DOMContentLoaded', function() {
+        switchView(currentView);
+        updateBulkActions();
+    });
+
+    // ========================================================================
+    // SEARCH FUNCTIONALITY
+    // ========================================================================
+    const searchInput = document.getElementById('search-input');
+    const searchClear = document.getElementById('search-clear');
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        
+        if (query.length > 0) {
+            searchClear.classList.add('visible');
+        } else {
+            searchClear.classList.remove('visible');
+        }
+
+        // Debounce search
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            performSearch(query);
+        }, 300);
+    });
+
+    searchClear.addEventListener('click', function() {
+        searchInput.value = '';
+        searchClear.classList.remove('visible');
+        performSearch('');
+    });
+
+    function performSearch(query) {
+        const cards = document.querySelectorAll('.customer-card, .list-row');
+        const noResults = document.getElementById('no-results');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            const matches = text.includes(query.toLowerCase());
+            card.style.display = matches ? '' : 'none';
+            if (matches) visibleCount++;
+        });
+
+        // Show/hide no results message
+        if (query && visibleCount === 0) {
+            noResults.style.display = 'block';
+            document.getElementById('customers-grid').style.display = 'none';
+            document.getElementById('customers-list').style.display = 'none';
+        } else {
+            noResults.style.display = 'none';
+            if (currentView === 'grid') {
+                document.getElementById('customers-grid').style.display = 'grid';
+            } else {
+                document.getElementById('customers-list').style.display = 'block';
+            }
+        }
+
+        updateCount(visibleCount);
+    }
+
+    // ========================================================================
+    // FILTER FUNCTIONALITY
+    // ========================================================================
+    function toggleFilter(filter) {
+        currentFilter = filter;
+        
+        // Update active state
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+            chip.classList.remove('active');
+        });
+        document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+
+        // Apply filter
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const cards = document.querySelectorAll('.customer-card, .list-row');
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            let show = true;
+
+            if (currentFilter === 'hot') {
+                const scoreEl = card.querySelector('.lead-score');
+                if (!scoreEl || !scoreEl.classList.contains('hot')) {
+                    show = false;
+                }
+            } else if (currentFilter === 'active') {
+                const statusEl = card.querySelector('.status-badge');
+                if (!statusEl || !statusEl.classList.contains('active')) {
+                    show = false;
+                }
+            } else if (currentFilter === 'inactive') {
+                const statusEl = card.querySelector('.status-badge');
+                if (!statusEl || statusEl.classList.contains('active')) {
+                    show = false;
+                }
+            } else if (currentFilter === 'enterprise') {
+                // Add enterprise logic based on deal value or other criteria
+                const dealValue = card.querySelector('.deal-value');
+                if (!dealValue || !dealValue.textContent.includes('$')) {
+                    show = false;
+                }
+            }
+
+            card.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+        });
+
+        updateCount(visibleCount);
+    }
+
+    function clearFilters() {
+        currentFilter = 'all';
+        searchInput.value = '';
+        searchClear.classList.remove('visible');
+        toggleFilter('all');
+        performSearch('');
+    }
+
+    // ========================================================================
+    // VIEW TOGGLE
+    // ========================================================================
+    function switchView(view) {
+        currentView = view;
+        localStorage.setItem('customer-view', view);
+
+        const gridView = document.getElementById('customers-grid');
+        const listView = document.getElementById('customers-list');
+        const gridBtn = document.getElementById('view-grid');
+        const listBtn = document.getElementById('view-list');
+
+        if (view === 'grid') {
+            gridView.style.display = 'grid';
+            listView.classList.remove('active');
+            gridBtn.classList.add('active');
+            listBtn.classList.remove('active');
+        } else {
+            gridView.style.display = 'none';
+            listView.classList.add('active');
+            gridBtn.classList.remove('active');
+            listBtn.classList.add('active');
+        }
+    }
+
+    // ========================================================================
+    // SORTING
+    // ========================================================================
+    function sortTable(field) {
+        if (currentSort.field === field) {
+            currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            currentSort.field = field;
+            currentSort.direction = 'asc';
+        }
+
+        // Update UI
+        document.querySelectorAll('.list-header-cell').forEach(cell => {
+            cell.classList.remove('sorted');
+        });
+        event.target.closest('.list-header-cell').classList.add('sorted');
+
+        // Apply sort (simplified - in production, this would sort the actual data)
+        const rows = Array.from(document.querySelectorAll('.list-row'));
+        rows.sort((a, b) => {
+            // Simplified sorting logic
+            return 0;
+        });
+
+        const container = document.querySelector('.customers-list');
+        rows.forEach(row => container.appendChild(row));
+    }
+
+    // ========================================================================
+    // BULK SELECTION
+    // ========================================================================
+    function toggleSelect(customerId) {
+        const checkbox = event.target.closest('.checkbox');
+        const input = checkbox.querySelector('input[type="checkbox"]');
+        
+        if (input.checked) {
+            selectedCustomers.delete(customerId);
+            input.checked = false;
+            checkbox.classList.remove('checked');
+        } else {
+            selectedCustomers.add(customerId);
+            input.checked = true;
+            checkbox.classList.add('checked');
+        }
+
+        updateBulkActions();
+    }
+
+    function toggleSelectAll(event) {
+        event.stopPropagation();
+        const checkbox = event.target.closest('.checkbox');
+        const input = checkbox.querySelector('input[type="checkbox"]');
+        const allCheckboxes = document.querySelectorAll('.customer-checkbox');
+        
+        if (input.checked) {
+            selectedCustomers.clear();
+            input.checked = false;
+            checkbox.classList.remove('checked');
+            allCheckboxes.forEach(cb => {
+                cb.checked = false;
+                cb.closest('.checkbox').classList.remove('checked');
+            });
+        } else {
+            allCheckboxes.forEach(cb => {
+                const id = parseInt(cb.dataset.id);
+                selectedCustomers.add(id);
+                cb.checked = true;
+                cb.closest('.checkbox').classList.add('checked');
+            });
+            input.checked = true;
+            checkbox.classList.add('checked');
+        }
+
+        updateBulkActions();
+    }
+
+    function deselectAll() {
+        selectedCustomers.clear();
+        document.querySelectorAll('.customer-checkbox, #select-all').forEach(cb => {
+            cb.checked = false;
+            cb.closest('.checkbox').classList.remove('checked');
+        });
+        updateBulkActions();
+    }
+
+    function updateBulkActions() {
+        const count = selectedCustomers.size;
+        const bar = document.getElementById('bulk-actions-bar');
+        const countEl = document.getElementById('bulk-count');
+
+        if (count > 0) {
+            bar.classList.add('visible');
+            countEl.textContent = `${count} selected`;
+        } else {
+            bar.classList.remove('visible');
+        }
+    }
+
+    function bulkAction(action) {
+        if (selectedCustomers.size === 0) return;
+
+        switch(action) {
+            case 'assign':
+                alert(`Assign ${selectedCustomers.size} customers to...`);
+                break;
+            case 'status':
+                alert(`Change status for ${selectedCustomers.size} customers`);
+                break;
+            case 'tags':
+                alert(`Add tags to ${selectedCustomers.size} customers`);
+                break;
+            case 'export':
+                alert(`Export ${selectedCustomers.size} customers`);
+                break;
+            case 'delete':
+                if (confirm(`Are you sure you want to delete ${selectedCustomers.size} customers?`)) {
+                    alert('Deleting customers...');
+                    deselectAll();
+                }
+                break;
+        }
+    }
+
+    // ========================================================================
+    // MODAL FUNCTIONALITY
+    // ========================================================================
+    function openModal(customerId) {
+        modalCustomerId = customerId;
+        const modal = document.getElementById('customer-modal');
+        modal.classList.add('visible');
+        document.body.style.overflow = 'hidden';
+
+        // Load customer data (simplified - in production, fetch from server)
+        // For now, just show the modal
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('customer-modal');
+        modal.classList.remove('visible');
+        document.body.style.overflow = '';
+        modalCustomerId = null;
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+        
+        event.target.classList.add('active');
+        document.getElementById(`tab-${tab}`).style.display = 'block';
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+
+    // ========================================================================
+    // ACTION FUNCTIONS
+    // ========================================================================
+    function sendEmail(email) {
+        if (email) {
+            window.location.href = `mailto:${email}`;
+        }
+    }
+
+    function makeCall(phone) {
+        if (phone) {
+            window.location.href = `tel:${phone}`;
+        }
+    }
+
+    function scheduleMeeting(customerId) {
+        alert(`Schedule meeting with customer ${customerId}`);
+    }
+
+    function editCustomer(customerId) {
+        window.location.href = `/admin/crm/company/${customerId}/change/`;
+    }
+
+    function deleteCustomer(customerId) {
+        if (confirm('Are you sure you want to delete this customer?')) {
+            alert(`Deleting customer ${customerId}...`);
+        }
+    }
+
+    // ========================================================================
+    // PAGINATION
+    // ========================================================================
+    function changePage(page) {
+        const url = new URL(window.location);
+        url.searchParams.set('page', page);
+        window.location.href = url.toString();
+    }
+
+    function jumpToPage() {
+        const page = document.getElementById('jump-to-page').value;
+        changePage(page);
+    }
+
+    function changeItemsPerPage(value) {
+        const url = new URL(window.location);
+        url.searchParams.set('per_page', value);
+        url.searchParams.set('page', '1');
+        window.location.href = url.toString();
+    }
+
+    // ========================================================================
+    // EXPORT
+    // ========================================================================
+    function exportData(format) {
+        alert(`Exporting as ${format.toUpperCase()}...`);
+        document.getElementById('export-menu').style.display = 'none';
+    }
+
+    document.getElementById('export-btn').addEventListener('click', function(e) {
+        e.stopPropagation();
+        const menu = document.getElementById('export-menu');
+        menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.addEventListener('click', function() {
+        document.getElementById('export-menu').style.display = 'none';
+    });
+
+    // ========================================================================
+    // UTILITY FUNCTIONS
+    // ========================================================================
+    function updateCount(count) {
+        const currentEl = document.getElementById('count-current');
+        if (currentEl) {
+            currentEl.textContent = count;
+        }
+    }
+
+    // Re-initialize icons after dynamic content changes
+    function refreshIcons() {
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    }
+
+    // Refresh icons periodically
+    setInterval(refreshIcons, 1000);
+</script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block page_title %}Customers{% endblock %}
+{% block navbar_title %}Customers{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/animations.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="customer-list-container" id="customers-container">
+    
+    <!-- Page Header -->
+    <div class="page-header mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-primary mb-2">Customers</h1>
+            <p class="text-secondary">Manage your customer relationships</p>
+        </div>
+        <div>
+            <a href="{% url 'customer_create' %}" class="btn btn-primary">
+                + New Customer
+            </a>
+        </div>
+    </div>
+    
+    <!-- Search and Filters -->
+    <div class="filter-section mb-6">
+        <form id="filter-form" class="filter-form">
+            <!-- Search Input -->
+            <div class="search-input-wrapper mb-4">
+                <input 
+                    type="text" 
+                    id="search-input"
+                    class="form-input search-input" 
+                    placeholder="Search customers by name, email, company..."
+                    value="{{ filters.search|default:'' }}"
+                >
+                <button type="button" class="search-icon">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <!-- Filter Chips -->
+            <div class="filter-chips flex gap-3 mb-4 flex-wrap">
+                <button 
+                    type="button"
+                    class="filter-chip {% if not filters.status %}active{% endif %}"
+                    data-filter-key="status"
+                    data-filter-value=""
+                    data-filter-group="status"
+                >
+                    All <span class="badge">{{ filter_counts.all }}</span>
+                </button>
+                <button 
+                    type="button"
+                    class="filter-chip {% if filters.status == 'active' %}active{% endif %}"
+                    data-filter-key="status"
+                    data-filter-value="active"
+                    data-filter-group="status"
+                >
+                    Active <span class="badge">{{ filter_counts.active }}</span>
+                </button>
+                <button 
+                    type="button"
+                    class="filter-chip {% if filters.status == 'inactive' %}active{% endif %}"
+                    data-filter-key="status"
+                    data-filter-value="inactive"
+                    data-filter-group="status"
+                >
+                    Inactive <span class="badge">{{ filter_counts.inactive }}</span>
+                </button>
+                <button 
+                    type="button"
+                    class="filter-chip {% if filters.status == 'hot' %}active{% endif %}"
+                    data-filter-key="status"
+                    data-filter-value="hot"
+                    data-filter-group="status"
+                >
+                    Hot <span class="badge">{{ filter_counts.hot }}</span>
+                </button>
+            </div>
+            
+            <!-- View Toggle and Sort -->
+            <div class="filter-actions flex justify-between items-center mb-4">
+                <div class="view-toggle-group flex gap-2">
+                    <button type="button" class="view-toggle-btn {% if filters.view == 'grid' %}active{% endif %}" data-view="grid">
+                        <i data-lucide="grid" class="w-5 h-5"></i>
+                    </button>
+                    <button type="button" class="view-toggle-btn {% if filters.view == 'list' %}active{% endif %}" data-view="list">
+                        <i data-lucide="list" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                
+                <div class="flex gap-4 items-center">
+                    <select id="sort-select" class="form-select form-select-sm" name="sort">
+                        <option value="-creation_date" {% if filters.sort == '-creation_date' %}selected{% endif %}>Newest First</option>
+                        <option value="creation_date" {% if filters.sort == 'creation_date' %}selected{% endif %}>Oldest First</option>
+                        <option value="-first_name" {% if filters.sort == '-first_name' %}selected{% endif %}>Name (Z-A)</option>
+                        <option value="first_name" {% if filters.sort == 'first_name' %}selected{% endif %}>Name (A-Z)</option>
+                    </select>
+                    
+                    <button type="button" id="clear-filters-btn" class="btn btn-secondary btn-sm">
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Results Count -->
+    <div class="results-count mb-4" id="results-count">
+        Showing {{ customers.start_index }}–{{ customers.end_index }} of {{ customers.paginator.count }} customers
+    </div>
+    
+    <!-- Customer Grid/List -->
+    {% if filters.view == 'grid' %}
+        {% include 'crm/_customer_cards.html' %}
+    {% else %}
+        {% include 'crm/_customer_rows.html' %}
+    {% endif %}
+    
+    <!-- Pagination -->
+    <div id="pagination-container" class="pagination-container mt-6">
+        {% if customers.has_other_pages %}
+        <div class="pagination">
+            {% if customers.has_previous %}
+                <button class="pagination-btn" data-page="{{ customers.previous_page_number }}">← Previous</button>
+            {% else %}
+                <button class="pagination-btn" disabled>← Previous</button>
+            {% endif %}
+            
+            {% for page_num in customers.paginator.page_range %}
+                {% if page_num == customers.number %}
+                    <button class="pagination-btn active" data-page="{{ page_num }}">{{ page_num }}</button>
+                {% elif page_num > customers.number|add:'-3' and page_num < customers.number|add:'3' %}
+                    <button class="pagination-btn" data-page="{{ page_num }}">{{ page_num }}</button>
+                {% elif page_num == 1 or page_num == customers.paginator.num_pages %}
+                    <button class="pagination-btn" data-page="{{ page_num }}">{{ page_num }}</button>
+                {% elif page_num == customers.number|add:'-4' or page_num == customers.number|add:'4' %}
+                    <span class="pagination-ellipsis">...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if customers.has_next %}
+                <button class="pagination-btn" data-page="{{ customers.next_page_number }}">Next →</button>
+            {% else %}
+                <button class="pagination-btn" disabled>Next →</button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/filters.js' %}" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+});
+</script>
+{% endblock %}
+

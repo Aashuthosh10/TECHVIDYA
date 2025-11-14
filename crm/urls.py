@@ -16,10 +16,25 @@ from crm.views.got_massmails import got_contacts_massmails
 from crm.views.got_massmails import got_leads_massmails
 from crm.views.view_original_email import view_original_email
 from crm.views.change_owner_companies import change_owner_companies
+from crm.views.dashboard import dashboard
+from crm.views.modern_leads import modern_leads_view
+from crm.views.customer_views import (
+    customer_list, customer_detail, customer_create,
+    customer_update, customer_delete
+)
 
 
 urlpatterns = [
     path('', crm_site.urls),
+    
+    # Frontend views
+    path('dashboard/', dashboard, name='dashboard'),
+    path('leads/', modern_leads_view, name='modern_leads'),
+    path('customers/', customer_list, name='customer_list'),
+    path('customers/create/', customer_create, name='customer_create'),
+    path('customers/<int:customer_id>/', customer_detail, name='customer_detail'),
+    path('customers/<int:customer_id>/edit/', customer_update, name='customer_update'),
+    path('customers/<int:customer_id>/delete/', customer_delete, name='customer_delete'),
 
     path(
         'delete-duplicate/<int:content_type_id>/<int:object_id>/',

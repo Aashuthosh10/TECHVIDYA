@@ -1,0 +1,269 @@
+{% comment %}
+Modern Form Component Library - Reusable Form Components
+Usage: {% include "components/forms.html" %}
+{% endcomment %}
+
+{% load static %}
+
+{% comment %}
+Base Input Field with Floating Label
+Usage:
+  {% include "components/forms.html" with component="input" field_id="customer-name" label="Customer Name" field_type="text" required=True help_text="Enter the full company or person name" %}
+{% endcomment %}
+
+{% if component == "input" %}
+<div class="form-group{% if field_type == "email" %} email-input{% elif field_type == "tel" %} phone-input{% elif field_type == "url" %} url-input{% elif field_type == "date" or field_type == "datetime-local" %} date-input{% endif %}{% if field_class %} {{ field_class }}{% endif %}">
+  <input 
+    type="{{ field_type|default:'text' }}" 
+    id="{{ field_id }}" 
+    name="{{ field_name|default:field_id }}"
+    class="form-input" 
+    placeholder=" " 
+    {% if required %}required{% endif %}
+    {% if value %}value="{{ value }}"{% endif %}
+    {% if minlength %}minlength="{{ minlength }}"{% endif %}
+    {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+    {% if pattern %}pattern="{{ pattern }}"{% endif %}
+    {% if disabled %}disabled{% endif %}
+    {% if readonly %}readonly{% endif %}
+    aria-describedby="{% if help_text %}{{ field_id }}-help{% endif %}{% if errors %}{{ field_id }}-error{% endif %}"
+    {% if required %}aria-required="true"{% endif %}
+  >
+  <label for="{{ field_id }}" class="form-label{% if required %} required{% endif %}">
+    {{ label }}
+  </label>
+  {% if errors %}
+    <span class="form-error" id="{{ field_id }}-error" role="alert">{{ errors }}</span>
+  {% endif %}
+  {% if help_text %}
+    <span class="form-help" id="{{ field_id }}-help">{{ help_text }}</span>
+  {% endif %}
+</div>
+
+{% elif component == "textarea" %}
+{% comment %}
+Textarea with Floating Label and Character Counter
+Usage:
+  {% include "components/forms.html" with component="textarea" field_id="notes" label="Notes" maxlength="500" required=False %}
+{% endcomment %}
+<div class="form-group">
+  <textarea 
+    id="{{ field_id }}" 
+    name="{{ field_name|default:field_id }}"
+    class="form-textarea" 
+    placeholder=" " 
+    {% if required %}required{% endif %}
+    {% if minlength %}minlength="{{ minlength }}"{% endif %}
+    {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}
+    {% if rows %}rows="{{ rows }}"{% endif %}
+    {% if disabled %}disabled{% endif %}
+    {% if readonly %}readonly{% endif %}
+    aria-describedby="{% if help_text %}{{ field_id }}-help{% endif %}{% if errors %}{{ field_id }}-error{% endif %}"
+    {% if required %}aria-required="true"{% endif %}
+  >{{ value|default:"" }}</textarea>
+  <label for="{{ field_id }}" class="form-label{% if required %} required{% endif %}">
+    {{ label }}
+  </label>
+  {% if errors %}
+    <span class="form-error" id="{{ field_id }}-error" role="alert">{{ errors }}</span>
+  {% endif %}
+  {% if help_text %}
+    <span class="form-help" id="{{ field_id }}-help">{{ help_text }}</span>
+  {% endif %}
+</div>
+
+{% elif component == "select" %}
+{% comment %}
+Select Dropdown with Floating Label
+Usage:
+  {% include "components/forms.html" with component="select" field_id="industry" label="Industry" options=industry_choices required=True %}
+{% endcomment %}
+<div class="form-group">
+  <select 
+    id="{{ field_id }}" 
+    name="{{ field_name|default:field_id }}"
+    class="form-select" 
+    {% if required %}required{% endif %}
+    {% if disabled %}disabled{% endif %}
+    aria-describedby="{% if help_text %}{{ field_id }}-help{% endif %}{% if errors %}{{ field_id }}-error{% endif %}"
+    {% if required %}aria-required="true"{% endif %}
+  >
+    <option value="" {% if not value %}selected{% endif %}></option>
+    {% for option_value, option_label in options %}
+      <option value="{{ option_value }}" {% if value == option_value %}selected{% endif %}>{{ option_label }}</option>
+    {% endfor %}
+  </select>
+  <label for="{{ field_id }}" class="form-label{% if required %} required{% endif %}">
+    {{ label }}
+  </label>
+  {% if errors %}
+    <span class="form-error" id="{{ field_id }}-error" role="alert">{{ errors }}</span>
+  {% endif %}
+  {% if help_text %}
+    <span class="form-help" id="{{ field_id }}-help">{{ help_text }}</span>
+  {% endif %}
+</div>
+
+{% elif component == "checkbox" %}
+{% comment %}
+Checkbox
+Usage:
+  {% include "components/forms.html" with component="checkbox" field_id="terms" label="I agree to the terms" checked=False %}
+{% endcomment %}
+<div class="form-checkbox-group">
+  <input 
+    type="checkbox" 
+    id="{{ field_id }}" 
+    name="{{ field_name|default:field_id }}"
+    class="form-checkbox" 
+    {% if checked %}checked{% endif %}
+    {% if required %}required{% endif %}
+    {% if disabled %}disabled{% endif %}
+    aria-describedby="{% if help_text %}{{ field_id }}-help{% endif %}"
+    {% if required %}aria-required="true"{% endif %}
+  >
+  <label for="{{ field_id }}" class="form-checkbox-label">
+    {{ label }}
+  </label>
+  {% if help_text %}
+    <span class="form-help" id="{{ field_id }}-help">{{ help_text }}</span>
+  {% endif %}
+</div>
+
+{% elif component == "radio" %}
+{% comment %}
+Radio Button (use within radio-group container)
+Usage:
+  {% include "components/forms.html" with component="radio" field_id="status-active" name="status" label="Active" value="active" checked=False %}
+{% endcomment %}
+<div class="form-radio-group">
+  <input 
+    type="radio" 
+    id="{{ field_id }}" 
+    name="{{ field_name|default:name }}"
+    class="form-radio" 
+    value="{{ value }}"
+    {% if checked %}checked{% endif %}
+    {% if required %}required{% endif %}
+    {% if disabled %}disabled{% endif %}
+    aria-describedby="{% if help_text %}{{ field_id }}-help{% endif %}"
+    {% if required %}aria-required="true"{% endif %}
+  >
+  <label for="{{ field_id }}" class="form-radio-label">
+    {{ label }}
+  </label>
+  {% if help_text %}
+    <span class="form-help" id="{{ field_id }}-help">{{ help_text }}</span>
+  {% endif %}
+</div>
+
+{% elif component == "switch" %}
+{% comment %}
+Switch/Toggle
+Usage:
+  {% include "components/forms.html" with component="switch" field_id="notifications" label="Enable notifications" checked=False %}
+{% endcomment %}
+<div class="form-switch-group">
+  <input 
+    type="checkbox" 
+    id="{{ field_id }}" 
+    name="{{ field_name|default:field_id }}"
+    class="form-switch" 
+    {% if checked %}checked{% endif %}
+    {% if disabled %}disabled{% endif %}
+    aria-describedby="{% if help_text %}{{ field_id }}-help{% endif %}"
+  >
+  <label for="{{ field_id }}" class="form-switch-label">
+    {{ label }}
+  </label>
+  {% if help_text %}
+    <span class="form-help" id="{{ field_id }}-help">{{ help_text }}</span>
+  {% endif %}
+</div>
+
+{% elif component == "file-upload" %}
+{% comment %}
+File Upload with Drag & Drop
+Usage:
+  {% include "components/forms.html" with component="file-upload" field_id="avatar" label="Upload Avatar" accept="image/*" multiple=False %}
+{% endcomment %}
+<div class="form-file-upload">
+  <input 
+    type="file" 
+    id="{{ field_id }}" 
+    name="{{ field_name|default:field_id }}"
+    class="form-file-input" 
+    {% if accept %}accept="{{ accept }}"{% endif %}
+    {% if multiple %}multiple{% endif %}
+    {% if required %}required{% endif %}
+    {% if disabled %}disabled{% endif %}
+    aria-describedby="{% if help_text %}{{ field_id }}-help{% endif %}"
+    {% if required %}aria-required="true"{% endif %}
+  >
+  <div class="form-file-dropzone">
+    <div class="form-file-icon">📎</div>
+    <div class="form-file-text">Drop files here or click to browse</div>
+    {% if help_text %}
+      <div class="form-help">{{ help_text }}</div>
+    {% endif %}
+  </div>
+  <div class="form-file-preview"></div>
+  {% if errors %}
+    <span class="form-error" id="{{ field_id }}-error" role="alert">{{ errors }}</span>
+  {% endif %}
+</div>
+
+{% elif component == "section-header" %}
+{% comment %}
+Form Section Header with Separator
+Usage:
+  {% include "components/forms.html" with component="section-header" title="Company Information" %}
+{% endcomment %}
+<h2 class="form-section-header">{{ title }}</h2>
+<hr class="form-section-separator">
+
+{% elif component == "form-actions" %}
+{% comment %}
+Form Action Buttons
+Usage:
+  {% include "components/forms.html" with component="form-actions" submit_text="Save Customer" cancel_text="Cancel" cancel_url="/customers/" %}
+{% endcomment %}
+<div class="form-actions">
+  {% if cancel_url %}
+    <a href="{{ cancel_url }}" class="form-button form-button-secondary" type="button">
+      {{ cancel_text|default:"Cancel" }}
+    </a>
+  {% else %}
+    <button type="button" class="form-button form-button-secondary" onclick="history.back()">
+      {{ cancel_text|default:"Cancel" }}
+    </button>
+  {% endif %}
+  <button type="submit" class="form-button form-button-primary">
+    {{ submit_text|default:"Submit" }}
+  </button>
+</div>
+
+{% elif component == "tags" %}
+{% comment %}
+Tag/Chip Input
+Usage:
+  {% include "components/forms.html" with component="tags" field_id="tags" tags=selected_tags %}
+{% endcomment %}
+<div class="form-group">
+  <label class="form-label">{{ label|default:"Tags" }}</label>
+  <div class="form-tags" id="{{ field_id }}-tags">
+    {% for tag in tags %}
+      <span class="form-tag">
+        {{ tag }}
+        <button type="button" class="form-tag-remove" aria-label="Remove {{ tag }}">×</button>
+      </span>
+    {% endfor %}
+    <button type="button" class="form-tag-add" id="{{ field_id }}-add">
+      + Add tag
+    </button>
+  </div>
+  <input type="hidden" id="{{ field_id }}" name="{{ field_name|default:field_id }}" value="{{ tags|join:',' }}">
+</div>
+
+{% endif %}
+

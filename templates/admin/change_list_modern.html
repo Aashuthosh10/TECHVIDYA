@@ -1,0 +1,267 @@
+{% extends "admin/change_list.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'common/css/components.css' %}">
+<link rel="stylesheet" href="{% static 'common/css/animations.css' %}">
+<style>
+/* Notion/Linear-style Customer List */
+.changelist-search {
+    margin-bottom: var(--spacing-lg);
+}
+
+.changelist-search .search-bar {
+    position: relative;
+}
+
+.changelist-filters {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.changelist-results {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+}
+
+.changelist table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.changelist table thead {
+    background: var(--bg-secondary);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.changelist table th {
+    padding: var(--spacing-md);
+    text-align: left;
+    font-weight: 600;
+    font-size: var(--font-small);
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--border);
+    position: relative;
+}
+
+.changelist table th.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.changelist table th.sortable:hover {
+    background: var(--bg-tertiary);
+}
+
+.changelist table th .sortoptions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    margin-left: var(--spacing-xs);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.changelist table th.sortable:hover .sortoptions {
+    opacity: 1;
+}
+
+.changelist table tbody tr {
+    transition: all 0.2s ease;
+    border-bottom: 1px solid var(--border);
+}
+
+.changelist table tbody tr:hover {
+    background: var(--bg-secondary);
+}
+
+.changelist table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.changelist table td {
+    padding: var(--spacing-md);
+    color: var(--text-primary);
+}
+
+/* Avatar circles */
+.avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: var(--font-small);
+    text-transform: uppercase;
+    margin-right: var(--spacing-sm);
+}
+
+/* Status badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-full);
+    font-size: var(--font-small);
+    font-weight: 500;
+}
+
+.status-badge-hot {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--color-danger);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.status-badge-warm {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--color-warning);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.status-badge-cold {
+    background: rgba(107, 114, 128, 0.1);
+    color: var(--text-secondary);
+    border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+/* Row actions (appear on hover) */
+.row-actions {
+    display: flex;
+    gap: var(--spacing-xs);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.changelist table tbody tr:hover .row-actions {
+    opacity: 1;
+}
+
+.row-action-btn {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: var(--font-small);
+}
+
+.row-action-btn:hover {
+    background: var(--bg-tertiary);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Skeleton loading */
+.skeleton-row {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md);
+    border-bottom: 1px solid var(--border);
+}
+
+.skeleton-cell {
+    flex: 1;
+    height: 20px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-sm);
+    animation: shimmer 2s infinite;
+}
+
+/* Empty state */
+.changelist-empty {
+    padding: var(--spacing-2xl);
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .changelist table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .changelist table thead {
+        display: none;
+    }
+
+    .changelist table tbody tr {
+        display: block;
+        margin-bottom: var(--spacing-md);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: var(--spacing-md);
+    }
+
+    .changelist table tbody td {
+        display: flex;
+        justify-content: space-between;
+        padding: var(--spacing-sm) 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .changelist table tbody td:last-child {
+        border-bottom: none;
+    }
+
+    .changelist table tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-right: var(--spacing-md);
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+{{ block.super }}
+
+<script>
+// Generate avatars from names
+document.addEventListener('DOMContentLoaded', function() {
+    const nameCells = document.querySelectorAll('.changelist table tbody td:first-child');
+    nameCells.forEach(cell => {
+        const name = cell.textContent.trim();
+        const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        
+        if (!cell.querySelector('.avatar-circle')) {
+            const avatar = document.createElement('span');
+            avatar.className = 'avatar-circle';
+            avatar.textContent = initials;
+            cell.insertBefore(avatar, cell.firstChild);
+        }
+    });
+
+    // Add row actions
+    const rows = document.querySelectorAll('.changelist table tbody tr');
+    rows.forEach(row => {
+        const actionsCell = row.insertCell(-1);
+        actionsCell.className = 'row-actions-cell';
+        actionsCell.innerHTML = `
+            <div class="row-actions">
+                <button class="row-action-btn" title="Email">📧</button>
+                <button class="row-action-btn" title="Call">📞</button>
+                <button class="row-action-btn" title="View">👁️</button>
+            </div>
+        `;
+    });
+});
+</script>
+{% endblock %}
+
